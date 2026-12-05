@@ -27,7 +27,7 @@ The layout and type are adapted from Wes Bos's [photo-frame-dashboard](https://g
 | `GOOGLE_CALENDAR_ID` | yes | none | Calendar ID of the family calendar (Google Calendar settings, "Integrate calendar") |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | yes | none | Redacted JSON key file of a Google service account the calendar is shared with |
 | `GOOGLE_CALENDAR_COLOR` | no | none | The calendar's colour as `#rrggbb`, shown for events with no label or colour of their own; without it they stay neutral |
-| `LOGBOOK_URL` | no | none | Logbook base URL, for example `https://logbook.vessia.net`. Set it to show due items and record maintenance on the Logbook screen. |
+| `LOGBOOK_URL` | no | none | Logbook base URL, for example `https://<logbook-host>`. Set it to show due items and record maintenance on the Logbook screen. |
 | `LOGBOOK_ACCESS_CLIENT_ID` | no | none | Cloudflare Access service token client ID for Logbook |
 | `LOGBOOK_ACCESS_CLIENT_SECRET` | no | none | Redacted Cloudflare Access service token client secret for Logbook |
 | `HOME_ASSISTANT_URL` | yes | none | Home Assistant base URL, for example `http://192.0.2.10:8123` |
