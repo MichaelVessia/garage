@@ -46,6 +46,22 @@ infrastructure client proves live mapping. Neither substitutes for the other.
 When tests genuinely share an expensive layer, build it once with `layer(...)`
 from `@effect/vitest` and tear it down in `afterAll`.
 
+### Choose tests for the behavior
+
+- Use `it.prop` for pure domain rules and `it.effect.prop` for Effect
+  operations. Generate valid inputs with Effect Schema or Arbitrary. Check
+  a mathematical rule or calculate the result with an independent reference.
+- For stateful histories, generate command sequences. Apply each command to
+  the real domain and a small reference model. Compare observable state and
+  rejections after each step.
+- Use UI scenes to check rendering and play tests to check interaction.
+- Use example tests at service and adapter seams to check representative
+  requests, results, and external interactions.
+
+To check a new property, identify a plausible defect in the rule. Verify that
+the property would fail, or plant the defect temporarily and run the test.
+Restore the implementation and confirm that the test passes.
+
 ## Requirements and service interfaces
 
 - Do not thread a parameter or context requirement a service never uses.
