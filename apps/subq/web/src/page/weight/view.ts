@@ -1,11 +1,11 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import type { IanaTimezone } from '@garage/subq-domain/Calendar'
 import type { WeightEntry } from '@garage/subq-domain/Journal/JournalRecords'
 import type { WeightUnit } from '@garage/subq-domain/Values'
 import * as Arr from 'effect/Array'
 import * as DateTime from 'effect/DateTime'
 import * as Order from 'effect/Order'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { formatDateTime } from '../../lib/datetime.ts'
 import { headerButton } from '../../lib/view.ts'

@@ -1,10 +1,10 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import type { Schedule } from '@garage/subq-domain/Journal/JournalRecords'
 import type { NextScheduledDose } from '@garage/subq-domain/ScheduleMath'
 import * as Arr from 'effect/Array'
 import * as Option from 'effect/Option'
 import * as Str from 'effect/String'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { formatDate, formatShortDate } from '../../lib/datetime.ts'
 import { frequencyLabel } from '../../lib/frequency.ts'

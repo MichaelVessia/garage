@@ -1,9 +1,9 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import * as Arr from 'effect/Array'
 import * as Order from 'effect/Order'
 import * as Record from 'effect/Record'
 import * as Str from 'effect/String'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { activityRows } from './ActivityView.ts'
 import { thresholdText } from './DueView.ts'

@@ -1,8 +1,8 @@
-import { UiSchema } from '@effect/ui'
 import { WeightId } from '@garage/subq-domain/Journal/Journal.id'
 import { WeightEntry } from '@garage/subq-domain/Journal/JournalRecords'
 import { WeightLbs } from '@garage/subq-domain/Values'
 import * as Schema from 'effect/Schema'
+import * as UiSchema from 'effect/ui/UiSchema'
 
 // ============================================
 // Model

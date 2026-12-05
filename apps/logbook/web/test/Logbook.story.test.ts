@@ -1,6 +1,3 @@
-import { Router, Subscription } from '@effect/ui'
-import { HtmlLocator, HtmlPlay, HtmlScene } from '@effect/ui/html/testing'
-import { Locator, Story, TestHost } from '@effect/ui/testing'
 import { assert, it } from '@effect/vitest'
 import { AssetId, LinkId, PendingWorkId, ScheduleId, WarrantyId } from '@garage/logbook-domain/Asset/Asset.id'
 import { ActivityEntry } from '@garage/logbook-domain/Asset/AssetActivity.view'
@@ -21,6 +18,14 @@ import * as Schema from 'effect/Schema'
 import * as Stream from 'effect/Stream'
 import * as Struct from 'effect/Struct'
 import * as TestClock from 'effect/testing/TestClock'
+import * as HtmlLocator from 'effect/ui/html/testing/HtmlLocator'
+import * as HtmlPlay from 'effect/ui/html/testing/HtmlPlay'
+import * as HtmlScene from 'effect/ui/html/testing/HtmlScene'
+import * as Router from 'effect/ui/Router'
+import * as Subscription from 'effect/ui/Subscription'
+import * as Locator from 'effect/ui/testing/Locator'
+import * as Story from 'effect/ui/testing/Story'
+import * as TestHost from 'effect/ui/testing/TestHost'
 
 import { Logbook } from '../src/Logbook.ts'
 import { Message } from '../src/Model.ts'
@@ -149,14 +154,14 @@ it.effect('finds spec keys and values and opens live asset detail and activity',
     const scene = yield* HtmlScene.make(Logbook, props)
     scene
       .subscription('catalog', catalogReceived)
-      .subscription('@effect/ui/Router', Message.ChangedRoute({ route: LogbookRoutes.Assets() }))
+      .subscription('effect/ui/Router', Message.ChangedRoute({ route: LogbookRoutes.Assets() }))
       .type(label('Search assets'), 'filter')
       .expect(role('link', { name: /Furnace/u }))
       .toBeAbsent()
       .expect(role('link', { name: /Truck/u }))
       .toHaveAttribute('href', '/assets/truck')
       .type(label('Search assets'), 'FL-500S')
-      .subscription('@effect/ui/Router', Message.ChangedRoute({ route: truckRoute }))
+      .subscription('effect/ui/Router', Message.ChangedRoute({ route: truckRoute }))
       .expect(text('Loading asset…'))
       .toExist()
       .subscription(
@@ -200,7 +205,7 @@ it.effect('finds assets by make, model, and serial number', () =>
     const scene = yield* HtmlScene.make(Logbook, props)
     scene
       .subscription('catalog', catalogReceived)
-      .subscription('@effect/ui/Router', Message.ChangedRoute({ route: LogbookRoutes.Assets() }))
+      .subscription('effect/ui/Router', Message.ChangedRoute({ route: LogbookRoutes.Assets() }))
       .expect(furnaceResult)
       .toExist()
       .type(search, 'FORD')
@@ -325,7 +330,7 @@ it.effect('shows past service and task details in performed date order as they a
     const scene = yield* HtmlScene.make(Logbook, props)
     scene
       .subscription('catalog', catalogReceived)
-      .subscription('@effect/ui/Router', Message.ChangedRoute({ route: truckRoute }))
+      .subscription('effect/ui/Router', Message.ChangedRoute({ route: truckRoute }))
       .subscription(
         detailKey,
         Message.ReceivedDetail({
@@ -391,7 +396,7 @@ it.effect('shows asset metadata and saves only the fields changed in the edit fo
     const scene = yield* HtmlScene.make(Logbook, props)
     scene
       .subscription('catalog', catalogReceived)
-      .subscription('@effect/ui/Router', Message.ChangedRoute({ route: truckRoute }))
+      .subscription('effect/ui/Router', Message.ChangedRoute({ route: truckRoute }))
       .subscription(detailKey, Message.ReceivedDetail({ detail }))
       .expect(text('Ford'))
       .toExist()
@@ -561,7 +566,7 @@ it.effect('adds undated work in asset detail and completes it from the household
     const scene = yield* HtmlScene.make(Logbook, props)
     scene
       .subscription('catalog', catalogReceived)
-      .subscription('@effect/ui/Router', Message.ChangedRoute({ route: truckRoute }))
+      .subscription('effect/ui/Router', Message.ChangedRoute({ route: truckRoute }))
       .subscription(detailKey, Message.ReceivedDetail({ detail }))
       .click(button('Add pending work'))
       .type(label('Work title'), work.title)
@@ -574,7 +579,7 @@ it.effect('adds undated work in asset detail and completes it from the household
       .toExist()
       .expect(inside(pending, text(work.notes)))
       .toExist()
-      .subscription('@effect/ui/Router', Message.ChangedRoute({ route: LogbookRoutes.Due() }))
+      .subscription('effect/ui/Router', Message.ChangedRoute({ route: LogbookRoutes.Due() }))
       .subscription('catalog', updatedCatalog)
       .expect(inside(pending, text(work.title)))
       .toExist()
@@ -598,7 +603,7 @@ it.effect('adds undated work in asset detail and completes it from the household
       .resolve(completed, Message.ReceivedResult({ result: { commandId: 'test-session:1' } }))
       .expect(text('No pending work.'))
       .toExist()
-      .subscription('@effect/ui/Router', Message.ChangedRoute({ route: truckRoute }))
+      .subscription('effect/ui/Router', Message.ChangedRoute({ route: truckRoute }))
       .subscription(detailKey, Message.ReceivedDetail({ detail: { ...detail, totalSpendCents: 4599 } }))
       .subscription(activityKey, activity)
       .expect(inside(pending, text(work.title)))
@@ -644,7 +649,7 @@ it.effect('shows both readings on rollback and permits an explicit correction', 
     const scene = yield* HtmlScene.make(Logbook, props)
     scene
       .subscription('catalog', catalogReceived)
-      .subscription('@effect/ui/Router', Message.ChangedRoute({ route: LogbookRoutes['Quick Log']() }))
+      .subscription('effect/ui/Router', Message.ChangedRoute({ route: LogbookRoutes['Quick Log']() }))
       .change(label('Asset'), truck)
       .type(label('Meter reading (miles)'), '39900')
       .click(button('Save reading'))
@@ -725,7 +730,7 @@ it.effect('logs unscheduled service and registers a new asset', () =>
     const scene = yield* HtmlScene.make(Logbook, props)
     scene
       .subscription('catalog', catalogReceived)
-      .subscription('@effect/ui/Router', Message.ChangedRoute({ route: LogbookRoutes['Quick Log']() }))
+      .subscription('effect/ui/Router', Message.ChangedRoute({ route: LogbookRoutes['Quick Log']() }))
       .click(button('Log service'))
       .change(label('Asset'), furnace)
       .type(label('Service title'), 'Replace igniter')

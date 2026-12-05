@@ -1,9 +1,9 @@
-import { UiSchema } from '@effect/ui'
 import * as Function from 'effect/Function'
 import * as Match from 'effect/Match'
 import * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
 import * as Struct from 'effect/Struct'
+import * as UiSchema from 'effect/ui/UiSchema'
 
 // ============================================
 // Chart state (lives inside the stats page model)

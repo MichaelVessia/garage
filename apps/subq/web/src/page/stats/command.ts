@@ -1,9 +1,10 @@
-import { Command, Router } from '@effect/ui'
 import { addCalendarMonths, IanaTimezone } from '@garage/subq-domain/Calendar'
 import type { CalendarDate } from '@garage/subq-domain/Calendar'
 import * as DateTime from 'effect/DateTime'
 import * as Effect from 'effect/Effect'
 import * as Schema from 'effect/Schema'
+import * as Command from 'effect/ui/Command'
+import * as Router from 'effect/ui/Router'
 
 import { utcToLocalDateString } from '../../lib/datetime.ts'
 import { AppRoute } from '../../route.ts'

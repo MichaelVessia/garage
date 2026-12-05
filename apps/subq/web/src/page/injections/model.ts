@@ -1,8 +1,8 @@
-import { UiSchema } from '@effect/ui'
 import { InjectionId, ScheduleId } from '@garage/subq-domain/Journal/Journal.id'
 import { InjectionEntry } from '@garage/subq-domain/Journal/JournalRecords'
 import type { Schedule } from '@garage/subq-domain/Journal/JournalRecords'
 import * as Schema from 'effect/Schema'
+import * as UiSchema from 'effect/ui/UiSchema'
 
 // ============================================
 // Model

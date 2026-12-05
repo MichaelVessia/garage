@@ -7,11 +7,11 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "effect": "4.1.5",
+    "effect": "4.2.0",
     "@typeonce/ritmo": "0.27.0"
   },
   "devDependencies": {
-    "@effect/vitest": "4.1.5",
+    "@effect/vitest": "4.2.0",
     "vitest": "5.1.0"
   },
   "scripts": {

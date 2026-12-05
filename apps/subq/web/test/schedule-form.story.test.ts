@@ -1,10 +1,10 @@
-import { HtmlLocator } from '@effect/ui/html/testing'
-import { Locator } from '@effect/ui/testing'
 import { it } from '@effect/vitest'
 import { ReviseSchedule } from '@garage/subq-domain/Journal/ReviseSchedule.command'
 import { ScheduleName } from '@garage/subq-domain/Values'
 import * as Arr from 'effect/Array'
 import * as Effect from 'effect/Effect'
+import * as HtmlLocator from 'effect/ui/html/testing/HtmlLocator'
+import * as Locator from 'effect/ui/testing/Locator'
 
 import { SubmitJournalCommand } from '../src/client.ts'
 import { OpenScheduleForm } from '../src/page/schedule/command.ts'

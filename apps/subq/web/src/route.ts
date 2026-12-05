@@ -1,5 +1,5 @@
-import { Route } from '@effect/ui'
 import * as Schema from 'effect/Schema'
+import * as Route from 'effect/ui/Route'
 
 // Preserve malformed dates so the view can show the missing-page state.
 const DateParameter = Schema.optional(Schema.Union([Schema.String, Schema.NonEmptyArray(Schema.String)]))

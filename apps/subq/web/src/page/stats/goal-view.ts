@@ -1,8 +1,8 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import type { GoalProgress } from '@garage/subq-domain/GoalMath'
 import type { WeightUnit } from '@garage/subq-domain/Values'
 import * as Option from 'effect/Option'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { formatDate } from '../../lib/datetime.ts'
 import { displayWeight } from '../../lib/weight-unit.ts'

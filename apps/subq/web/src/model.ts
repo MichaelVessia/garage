@@ -1,4 +1,3 @@
-import { UiSchema } from '@effect/ui'
 import { CalendarDate, IanaTimezone, projectInstantToCalendarDate } from '@garage/subq-domain/Calendar'
 import type { JournalSnapshot } from '@garage/subq-domain/ExportFormat'
 import { JournalProfile } from '@garage/subq-domain/Journal/JournalProfile.view'
@@ -8,6 +7,7 @@ import * as Option from 'effect/Option'
 import * as P from 'effect/Predicate'
 import * as Record from 'effect/Record'
 import * as Schema from 'effect/Schema'
+import * as UiSchema from 'effect/ui/UiSchema'
 
 import { InjectionsMessage, InjectionsModel } from './page/injections/model.ts'
 import { ScheduleMessage, ScheduleModel } from './page/schedule/model.ts'

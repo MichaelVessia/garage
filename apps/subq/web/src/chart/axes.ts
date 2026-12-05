@@ -1,7 +1,7 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import * as Arr from 'effect/Array'
 import * as Option from 'effect/Option'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { epochToDate } from '../lib/datetime.ts'
 import type { ChartFrame, SchedulePeriod } from './layout.ts'

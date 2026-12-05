@@ -1,10 +1,10 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import { listMedicationCompounds, suggestedDoseMgForCompound } from '@garage/subq-domain/MedicationVocabulary'
 import { MedicationCompound } from '@garage/subq-domain/Values'
 import * as Arr from 'effect/Array'
 import * as Schema from 'effect/Schema'
 import * as Str from 'effect/String'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { FREQUENCIES, frequencyFromString } from '../../lib/frequency.ts'
 import { viewDatalist } from '../../lib/view.ts'

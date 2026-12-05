@@ -1,9 +1,9 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import type { WeightTrajectoryTrendLine } from '@garage/subq-domain/WeightMath'
 import { curveMonotoneX, line } from 'd3'
 import * as Arr from 'effect/Array'
 import * as Option from 'effect/Option'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { CHART_HEIGHT, CHART_WIDTH, PILL } from './layout.ts'
 import type { ChartFrame, Pill, Segment, WeightPointColored } from './layout.ts'

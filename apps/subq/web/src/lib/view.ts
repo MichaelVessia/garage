@@ -1,6 +1,6 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import * as Arr from 'effect/Array'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 export const headerButton = <Message>({
   h,

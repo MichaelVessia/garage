@@ -1,4 +1,3 @@
-import { UiSchema } from '@effect/ui'
 import { AssetId, LinkId, PendingWorkId, ScheduleId, WarrantyId } from '@garage/logbook-domain/Asset/Asset.id'
 import { ActivityEntry } from '@garage/logbook-domain/Asset/AssetActivity.view'
 import { AssetDetail } from '@garage/logbook-domain/Asset/AssetDetail.view'
@@ -11,6 +10,7 @@ import * as Arr from 'effect/Array'
 import * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
 import * as Str from 'effect/String'
+import * as UiSchema from 'effect/ui/UiSchema'
 
 import { LogbookRoutes } from './Route.ts'
 

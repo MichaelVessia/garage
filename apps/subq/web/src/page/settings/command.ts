@@ -1,9 +1,9 @@
-import { Command } from '@effect/ui'
-import { HtmlFiles } from '@effect/ui/html'
 import { decodeLegacyV3Export, JournalSnapshot, JournalSnapshotJson } from '@garage/subq-domain/ExportFormat'
 import * as DateTime from 'effect/DateTime'
 import * as Effect from 'effect/Effect'
 import * as Schema from 'effect/Schema'
+import * as Command from 'effect/ui/Command'
+import * as HtmlFiles from 'effect/ui/html/HtmlFiles'
 
 import { downloadTextFile } from '../../adapter/browser-download.ts'
 import { toCommandResult } from '../../lib/command.ts'

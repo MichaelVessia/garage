@@ -1,8 +1,8 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import type { IanaTimezone } from '@garage/subq-domain/Calendar'
 import type { JournalSnapshot } from '@garage/subq-domain/ExportFormat'
 import type { WeightUnit } from '@garage/subq-domain/Values'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { button, card, input } from '../../ui.ts'
 import {

@@ -1,5 +1,3 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import type { Schedule } from '@garage/subq-domain/Journal/JournalRecords'
 import {
   listDefaultInjectionSites,
@@ -11,6 +9,8 @@ import * as Arr from 'effect/Array'
 import * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
 import * as Str from 'effect/String'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { viewDatalist } from '../../lib/view.ts'
 import { button, card, input, select } from '../../ui.ts'

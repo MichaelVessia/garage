@@ -1,10 +1,10 @@
-import { UiSchema } from '@effect/ui'
 import { ScheduleId, SchedulePhaseId } from '@garage/subq-domain/Journal/Journal.id'
 import { Schedule } from '@garage/subq-domain/Journal/JournalRecords'
 import type { NextScheduledDose } from '@garage/subq-domain/ScheduleMath'
 import { Frequency } from '@garage/subq-domain/Values'
 import type * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
+import * as UiSchema from 'effect/ui/UiSchema'
 
 // ============================================
 // Model

@@ -1,8 +1,8 @@
-import { Route } from '@effect/ui'
 import { AssetId } from '@garage/logbook-domain/Asset/Asset.id'
 import * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
 import * as Str from 'effect/String'
+import * as Route from 'effect/ui/Route'
 
 export const screenPaths = { Due: '/', Assets: '/assets', 'Quick Log': '/quick-log' } as const
 

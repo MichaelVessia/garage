@@ -1,6 +1,6 @@
-import type { Html } from '@effect/ui/html'
 import * as Arr from 'effect/Array'
 import * as Match from 'effect/Match'
+import type * as Html from 'effect/ui/html/Html'
 
 import { assetsView } from './AssetsView.ts'
 import { dueView } from './DueView.ts'

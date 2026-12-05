@@ -1,4 +1,3 @@
-import type { Html } from '@effect/ui/html'
 import type { AssetId, ScheduleId, WarrantyId } from '@garage/logbook-domain/Asset/Asset.id'
 import { addDays, computeDueStatus, defaultWithinMeter } from '@garage/logbook-domain/ScheduleMath'
 import type { DueThresholds, IsoDate } from '@garage/logbook-domain/Values'
@@ -6,6 +5,7 @@ import * as Arr from 'effect/Array'
 import * as Order from 'effect/Order'
 import * as Record from 'effect/Record'
 import * as Struct from 'effect/Struct'
+import type * as Html from 'effect/ui/html/Html'
 
 import { forms, secondaryButton } from './Forms.ts'
 import { Editor, Message } from './Model.ts'

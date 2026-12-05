@@ -1,9 +1,11 @@
-import { HtmlLocator, HtmlScene } from '@effect/ui/html/testing'
-import { Locator, Story } from '@effect/ui/testing'
 import { assert, it } from '@effect/vitest'
 import { IanaTimezone } from '@garage/subq-domain/Calendar'
 import { UpdatePreferences } from '@garage/subq-domain/Journal/UpdatePreferences.command'
 import * as Effect from 'effect/Effect'
+import * as HtmlLocator from 'effect/ui/html/testing/HtmlLocator'
+import * as HtmlScene from 'effect/ui/html/testing/HtmlScene'
+import * as Locator from 'effect/ui/testing/Locator'
+import * as Story from 'effect/ui/testing/Story'
 
 import { SubmitJournalCommand } from '../src/client.ts'
 import { Subq } from '../src/main.ts'

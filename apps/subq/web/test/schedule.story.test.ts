@@ -1,8 +1,8 @@
-import { HtmlLocator } from '@effect/ui/html/testing'
-import { Locator } from '@effect/ui/testing'
 import { it } from '@effect/vitest'
 import { DeactivateSchedule } from '@garage/subq-domain/Journal/DeactivateSchedule.command'
 import * as Effect from 'effect/Effect'
+import * as HtmlLocator from 'effect/ui/html/testing/HtmlLocator'
+import * as Locator from 'effect/ui/testing/Locator'
 
 import { SubmitJournalCommand } from '../src/client.ts'
 import { Shell } from '../src/model.ts'

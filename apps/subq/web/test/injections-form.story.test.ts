@@ -1,11 +1,11 @@
-import { HtmlLocator } from '@effect/ui/html/testing'
-import { Locator } from '@effect/ui/testing'
 import { it } from '@effect/vitest'
 import { InjectionId } from '@garage/subq-domain/Journal/Journal.id'
 import { LogInjection } from '@garage/subq-domain/Journal/LogInjection.command'
 import { DoseMg } from '@garage/subq-domain/Values'
 import * as DateTime from 'effect/DateTime'
 import * as Effect from 'effect/Effect'
+import * as HtmlLocator from 'effect/ui/html/testing/HtmlLocator'
+import * as Locator from 'effect/ui/testing/Locator'
 
 import { SubmitJournalCommand } from '../src/client.ts'
 import { OpenInjectionForm } from '../src/page/injections/command.ts'

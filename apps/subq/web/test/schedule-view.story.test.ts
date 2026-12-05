@@ -1,6 +1,6 @@
-import { Locator } from '@effect/ui/testing'
 import { it } from '@effect/vitest'
 import * as Effect from 'effect/Effect'
+import * as Locator from 'effect/ui/testing/Locator'
 
 import { Shell } from '../src/model.ts'
 import { loadedScene, injection, loaded, routeChanged, schedule } from './journal-fixtures.ts'
@@ -19,7 +19,7 @@ it.effect('renders assigned injections in their phase and handles a missing sche
       )
       .expect(Locator.text('@ Left thigh'))
       .toBeAbsent()
-      .subscription('@effect/ui/Router', routeChanged('/schedule/missing'))
+      .subscription('effect/ui/Router', routeChanged('/schedule/missing'))
       .expect(Locator.text('Schedule not found.'))
       .toExist()
       .expectExact()

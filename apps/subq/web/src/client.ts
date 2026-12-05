@@ -1,5 +1,3 @@
-import type { Component } from '@effect/ui'
-import { Command } from '@effect/ui'
 import { Journal } from '@garage/subq-domain/Journal/Journal.aggregate'
 import { PERSONAL_JOURNAL_ID } from '@garage/subq-domain/Journal/Journal.id'
 import { Unauthorized } from '@garage/subq-domain/Session.middleware'
@@ -12,6 +10,8 @@ import * as Match from 'effect/Match'
 import * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
 import * as Struct from 'effect/Struct'
+import * as Command from 'effect/ui/Command'
+import type * as Component from 'effect/ui/Component'
 
 const JournalCommand = Schema.Union(Journal.definition.commands)
 type JournalCommand = typeof JournalCommand.Type

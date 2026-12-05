@@ -10,7 +10,7 @@ import * as Schema from 'effect/Schema'
 import * as Str from 'effect/String'
 import { describe } from 'vitest'
 
-const effectVersion = '4.1.5'
+const effectVersion = '4.2.0'
 const nestedAppWorkspaces = ['domain', 'server', 'web']
 
 const DependencyMap = Schema.Record(Schema.String, Schema.String)

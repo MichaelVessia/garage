@@ -1,6 +1,6 @@
-import { UiSchema } from '@effect/ui'
 import { JournalSnapshot } from '@garage/subq-domain/ExportFormat'
 import * as Schema from 'effect/Schema'
+import * as UiSchema from 'effect/ui/UiSchema'
 
 // ============================================
 // Model

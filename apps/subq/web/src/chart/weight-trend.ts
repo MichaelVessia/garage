@@ -1,10 +1,10 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import type { IanaTimezone } from '@garage/subq-domain/Calendar'
 import type { WeightTrajectoryTrendLine } from '@garage/subq-domain/WeightMath'
 import { extent } from 'd3'
 import * as Arr from 'effect/Array'
 import * as Option from 'effect/Option'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import {
   viewGridLines,

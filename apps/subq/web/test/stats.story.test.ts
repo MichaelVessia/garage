@@ -1,10 +1,10 @@
-import { HtmlLocator } from '@effect/ui/html/testing'
-import { Locator } from '@effect/ui/testing'
 import { it } from '@effect/vitest'
 import { CalendarDate } from '@garage/subq-domain/Calendar'
 import { CompleteGoal } from '@garage/subq-domain/Journal/CompleteGoal.command'
 import * as DateTime from 'effect/DateTime'
 import * as Effect from 'effect/Effect'
+import * as HtmlLocator from 'effect/ui/html/testing/HtmlLocator'
+import * as Locator from 'effect/ui/testing/Locator'
 
 import { SubmitJournalCommand } from '../src/client.ts'
 import { Shell } from '../src/model.ts'
@@ -20,11 +20,11 @@ it.effect('recalculates the Stats range from live data without issuing a request
       .click(HtmlLocator.role('button', { name: '1 Month' }))
       .expectExact(ApplyPreset.make({ preset: '1m', timezone }))
       .resolve(ApplyPreset, undefined)
-      .subscription('@effect/ui/Router', routeChanged('/stats?start=2026-11-02&end=2026-11-25'))
+      .subscription('effect/ui/Router', routeChanged('/stats?start=2026-11-02&end=2026-11-25'))
       .expectExact()
       .expect(Locator.text('No weight data available'))
       .toExist()
-      .subscription('@effect/ui/Router', routeChanged('/stats'))
+      .subscription('effect/ui/Router', routeChanged('/stats'))
       .expectExact()
       .expect(Locator.text('190.0 lbs'))
       .toExist()
@@ -74,7 +74,7 @@ it.effect('shows a missing page for malformed dates and uses the last repeated d
     scene
       .expect(Locator.text('Page not found'))
       .toExist()
-      .subscription('@effect/ui/Router', routeChanged('/stats?start=bad-date&start=2026-11-02'))
+      .subscription('effect/ui/Router', routeChanged('/stats?start=bad-date&start=2026-11-02'))
       .expect(Locator.text('No weight data available'))
       .toExist()
   })

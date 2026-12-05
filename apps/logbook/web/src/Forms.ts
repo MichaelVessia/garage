@@ -1,9 +1,9 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import { AssetCategory, MeterUnit } from '@garage/logbook-domain/Values'
 import * as Arr from 'effect/Array'
 import * as Option from 'effect/Option'
 import * as Record from 'effect/Record'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { AssetSetupAction, Editor, Message } from './Model.ts'
 import type { AssetSetupEditor, Field, Model, QuickMode } from './Model.ts'

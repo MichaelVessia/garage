@@ -1,10 +1,10 @@
-import { UiSchema } from '@effect/ui'
 import { CalendarDate } from '@garage/subq-domain/Calendar'
 import { GoalId } from '@garage/subq-domain/Journal/Journal.id'
 import { Goal } from '@garage/subq-domain/Journal/JournalRecords'
 import { WeightLbs } from '@garage/subq-domain/Values'
 import type * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
+import * as UiSchema from 'effect/ui/UiSchema'
 
 import { ChartMessage, ChartState, initialChartState } from '../../chart/state.ts'
 import type { StatsBundle } from './data.ts'

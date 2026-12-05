@@ -1,8 +1,8 @@
-import type { Html } from '@effect/ui/html'
 import type { PendingWork } from '@garage/logbook-domain/Asset/AddPendingWork.command'
 import * as Arr from 'effect/Array'
 import * as Order from 'effect/Order'
 import * as Record from 'effect/Record'
+import type * as Html from 'effect/ui/html/Html'
 
 import { forms, secondaryButton } from './Forms.ts'
 import { Editor, Message } from './Model.ts'

@@ -1,4 +1,3 @@
-import { Command, UiSchema } from '@effect/ui'
 import { AddPendingWork } from '@garage/logbook-domain/Asset/AddPendingWork.command'
 import { AddSchedule } from '@garage/logbook-domain/Asset/AddSchedule.command'
 import { ArchiveSchedule } from '@garage/logbook-domain/Asset/ArchiveSchedule.command'
@@ -21,6 +20,8 @@ import * as Cause from 'effect/Cause'
 import * as Effect from 'effect/Effect'
 import * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
+import * as Command from 'effect/ui/Command'
+import * as UiSchema from 'effect/ui/UiSchema'
 
 import { Message, SaveFailure } from './Model.ts'
 

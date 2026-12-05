@@ -1,4 +1,3 @@
-import { HtmlScene } from '@effect/ui/html/testing'
 import { CalendarDate, IanaTimezone } from '@garage/subq-domain/Calendar'
 import { GoalId, InjectionId, ScheduleId, SchedulePhaseId, WeightId } from '@garage/subq-domain/Journal/Journal.id'
 import { Goal, InjectionEntry, Schedule, WeightEntry } from '@garage/subq-domain/Journal/JournalRecords'
@@ -15,6 +14,7 @@ import {
 import * as DateTime from 'effect/DateTime'
 import * as Effect from 'effect/Effect'
 import * as Option from 'effect/Option'
+import * as HtmlScene from 'effect/ui/html/testing/HtmlScene'
 
 import { Subq } from '../src/main.ts'
 import { Shell } from '../src/model.ts'

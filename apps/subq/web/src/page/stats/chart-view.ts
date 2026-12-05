@@ -1,11 +1,11 @@
-import type { View } from '@effect/ui'
-import type { Html } from '@effect/ui/html'
 import type { IanaTimezone } from '@garage/subq-domain/Calendar'
 import type { doseHistory } from '@garage/subq-domain/StatsMath'
 import { arc, curveStepAfter, extent, line, pie } from 'd3'
 import type { PieArcDatum } from 'd3'
 import * as Arr from 'effect/Array'
 import * as Order from 'effect/Order'
+import type * as Html from 'effect/ui/html/Html'
+import type * as View from 'effect/ui/View'
 
 import { linearScale, utcScale } from '../../chart/scale.ts'
 
