@@ -34,8 +34,6 @@ const toWebResponse = (response: RecordingHttpResponse): Response => {
     return new Response(null, init)
   }
 
-  // A caller-supplied `headers` signals the body is already wire-ready text (e.g. XML, or
-  // a pre-serialized JSON string paired with an explicit content-type); otherwise JSON-encode it.
   return P.isString(response.body) && response.headers !== undefined
     ? new Response(response.body, init)
     : Response.json(response.body, init)

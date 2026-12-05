@@ -5,7 +5,6 @@ import * as Str from 'effect/String'
 
 import type { RecordingHttpResponse } from '../integration-http.js'
 
-/** Synthetic Google Calendar settings; no real calendar, account, or household detail. */
 export const calendarId = 'family-calendar@group.calendar.example.test'
 
 export const accessToken = 'synthetic-access-token'
@@ -26,7 +25,6 @@ const pem = (pkcs8: ArrayBuffer): string => {
   return `-----BEGIN PRIVATE KEY-----\n${Str.replaceAll(/.{1,64}/gu, '$&\n')(base64)}-----END PRIVATE KEY-----\n`
 }
 
-/** A service account with an RSA key generated for this test run, so no key material is committed. */
 export const makeServiceAccount = Effect.gen(function* () {
   const keys = yield* Effect.tryPromise({
     try: () =>
@@ -50,7 +48,6 @@ export const makeServiceAccount = Effect.gen(function* () {
   }
 })
 
-/** Expanded events as Google Calendar returns them for 2026-11-01..2026-11-22 with `singleEvents`. */
 export const syntheticEvents = [
   {
     id: 'swim_20261102T220000Z',
@@ -97,13 +94,11 @@ export const syntheticEvents = [
   },
 ]
 
-/** The calendar's event labels; Google reports label colours in any case. */
 export const syntheticLabels = [
   { id: 'label-avocado', name: 'Appointments', backgroundColor: '#C0CA33' },
   { id: 'label-grape', name: 'Lessons', backgroundColor: '#8e24aa' },
 ]
 
-/** A Google sign-in and Calendar backend that answers with the synthetic calendar and events. */
 export const googleResponse = (url: URL): RecordingHttpResponse => {
   if (url.toString() === tokenUri) {
     return { status: 200, body: { access_token: accessToken, expires_in: 3599, token_type: 'Bearer' } }

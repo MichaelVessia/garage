@@ -4,10 +4,6 @@ import { WeightLbs } from '@garage/subq-domain/Values'
 import * as Schema from 'effect/Schema'
 import * as UiSchema from 'effect/ui/UiSchema'
 
-// ============================================
-// Model
-// ============================================
-
 export const WeightForm = Schema.Struct({
   editingId: Schema.NullOr(WeightId),
   datetime: Schema.String,
@@ -39,10 +35,6 @@ export const initialWeightModel: WeightModel = {
   sortColumn: 'datetime',
   sortDesc: true,
 }
-
-// ============================================
-// Messages
-// ============================================
 
 export const WeightMessage = UiSchema.TaggedEnum({
   CompletedOpenWeightForm: {

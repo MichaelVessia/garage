@@ -17,19 +17,13 @@ import {
   Weather,
 } from '#shared'
 
-/** Screens reachable from the rail. */
 export const Screen = Schema.Literals(['today', 'calendar', 'shopping', 'media', 'logbook'])
 
 export type Screen = typeof Screen.Type
 
-/** Calendar layouts. */
 export const CalendarMode = Schema.Literals(['day', 'week'])
 
 export type CalendarMode = typeof CalendarMode.Type
-
-// ============================================
-// Messages
-// ============================================
 
 export const Message = defineMessageUnion({
   TickedClock: { now: Schema.DateTimeUtc },
@@ -43,7 +37,6 @@ export const Message = defineMessageUnion({
   ClickedCalendarMode: { mode: CalendarMode },
   ClickedShift: { direction: Schema.Literals([-1, 1]) },
   ClickedToday: {},
-  // Opens the calendar on one date in the given layout, from a day heading, a card title, or the clock.
   ClickedDate: { date: CalendarDate, mode: CalendarMode },
   ClickedEvent: { event: CalendarEvent },
   ClickedWeather: {},
@@ -78,7 +71,6 @@ export const Message = defineMessageUnion({
   SucceededMediaAction: { action: MediaAction, media: MediaSnapshot },
   FailedMediaAction: { action: MediaAction },
 
-  // A deploy is detected by comparing the server's version with the one this page booted with.
   CheckedVersion: { version: Schema.String },
   FailedCheckVersion: {},
   StartedReload: {},

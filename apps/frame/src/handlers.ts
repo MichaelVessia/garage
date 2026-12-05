@@ -27,7 +27,6 @@ const publicMessages = {
   seerr: 'Ready to Watch is unavailable right now.',
 } satisfies Record<UpstreamSource, string>
 
-// Upstream errors stay in server logs by code only; the browser receives a fixed, credential-free message.
 const toPublicError =
   (source: UpstreamSource) =>
   <A, R>(effect: Effect.Effect<A, { readonly code: string }, R>): Effect.Effect<A, UpstreamUnavailable, R> =>
@@ -40,7 +39,6 @@ const toPublicError =
 
 const isRejected = Schema.is(MediaActionRejected)
 
-// A refused media change is already credential-free, so it reaches the browser as is.
 const toPublicMediaError = <A, R>(
   effect: Effect.Effect<A, HomeAssistantError | MediaActionRejected, R>
 ): Effect.Effect<A, UpstreamUnavailable | MediaActionRejected, R> =>

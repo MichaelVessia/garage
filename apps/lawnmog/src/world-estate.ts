@@ -39,7 +39,6 @@ export function createEstate(root: Container3D) {
   const house = yard.addChild(new Container3D())
   house.scale.set(1.4, 1.36, 1)
   cottage({ parent: house, id: 3 })
-  // The front gable projects from the roof above the entrance.
   solid(house, 0xea_d6_ad, 0, 4.32, -6.5, 2.2, 1.48, 2.3)
   solid(house, 0xfa_e9_c8, 0, 4.46, -5.31, 1.36, 1.09, 0.15)
   solid(house, 0x5f_91_a1, 0, 4.46, -5.21, 1.15, 0.9, 0.07)

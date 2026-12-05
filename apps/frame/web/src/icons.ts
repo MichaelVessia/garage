@@ -7,8 +7,7 @@ import type { Html, HtmlBuilder } from 'foldkit/html'
 
 import type { Message } from './message.js'
 
-// Line icons from Lucide (lucide-static 1.66.0, ISC licence), drawn at 24 × 24 with a 2 px stroke.
-// An accent stroke (a weather icon's sun, rain, snow, or lightning) takes the weather tone's accent colour.
+/*! @license Lucide (lucide-static 1.66.0, ISC). */
 type IconStroke = Data.TaggedEnum<{
   readonly path: { readonly d: string; readonly accent?: true }
   readonly rect: {
@@ -213,7 +212,6 @@ const viewStroke = (h: HtmlBuilder<Message>, stroke: IconStroke): Html => {
   })
 }
 
-/** A decorative line icon; the surrounding control carries the accessible name. */
 export const icon: {
   (name: IconName, className?: string): (h: HtmlBuilder<Message>) => Html
   (h: HtmlBuilder<Message>, name: IconName, className?: string): Html

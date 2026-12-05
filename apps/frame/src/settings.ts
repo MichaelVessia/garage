@@ -8,7 +8,6 @@ import * as Option from 'effect/Option'
 
 import { IanaTimezone } from '#shared'
 
-/** The household timezone that local dates, all-day events, and floating times use. */
 export class FrameTimezone extends Context.Service<FrameTimezone, { readonly timezone: IanaTimezone }>()(
   '@garage/frame/settings/FrameTimezone'
 ) {
@@ -22,11 +21,6 @@ export class FrameTimezone extends Context.Service<FrameTimezone, { readonly tim
 
 export const FrameTimezoneLive = FrameTimezone.layer
 
-/**
- * Adds the dotenv file named by `FRAME_ENV_FILE` as a configuration source behind the process
- * environment. The deployed container mounts the frame host's env file there, so credentials stay
- * on the host.
- */
 export const FrameEnvFileLive = Layer.unwrap(
   Config.NonEmptyString('FRAME_ENV_FILE').pipe(
     Config.option,

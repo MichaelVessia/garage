@@ -199,7 +199,6 @@ function grass(ctx: CanvasRenderingContext2D, lot: WorldLot, cell: number, lawn:
     ctx.lineTo(x + 2.7, y - 1 - lawn.height * 0.047)
     ctx.fill()
   }
-  // Draw dandelion rosettes on the existing lawn texture.
   for (let i = 0; i < Math.ceil(lawn.weeds / 14); i++) {
     const x = left + 7 + random() * (size - 14)
     const y = top + 7 + random() * (size - 14)
@@ -222,7 +221,6 @@ function grass(ctx: CanvasRenderingContext2D, lot: WorldLot, cell: number, lawn:
     ctx.fill()
   }
 }
-// Grass blades and folded leaves share one dynamic mesh per lot.
 function grassBlades(parent: Container3D, index: number) {
   const perCell = 40
   const leafCount = 10
@@ -263,7 +261,6 @@ function grassBlades(parent: Container3D, index: number) {
       const angle = random() * Math.PI * 2
       const dx = Math.cos(angle) * 0.16,
         dz = Math.sin(angle) * 0.16
-      // Two triangles meet along the leaf vein. The far half is darker.
       const tip = [x - dx, 0, z - dz],
         stem = [x + dx, 0, z + dz]
       positions.set(

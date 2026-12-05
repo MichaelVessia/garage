@@ -13,9 +13,6 @@ import type { MediaAction, MediaControl, MediaPlayer, MediaPlayerStatus, Speaker
 
 import type { EntityStateResponse } from './api-schema.js'
 
-// Media configuration, Home Assistant state mapping, and the allowlist for media changes.
-
-/** A configured media player and, when set, the only controls it may offer. */
 export interface MediaPlayerConfig {
   readonly entityId: string
   readonly controls: Option.Option<ReadonlyArray<MediaControl>>
@@ -26,7 +23,6 @@ export const spotifyPlayerConfig = (entityId: string): MediaPlayerConfig => ({
   controls: Option.some(['playback', 'source']),
 })
 
-/** A position on the Media screen: a player, or the speaker zone card. */
 export type MediaSlot = Data.TaggedEnum<{
   readonly Player: { readonly player: MediaPlayerConfig }
   readonly Zones: Record<never, never>
@@ -34,7 +30,6 @@ export type MediaSlot = Data.TaggedEnum<{
 
 const MediaSlot = Data.taggedEnum<MediaSlot>()
 
-/** The Media screen's entities, all from the deployment environment. */
 export interface MediaConfig {
   readonly slots: ReadonlyArray<MediaSlot>
   readonly zones: ReadonlyArray<string>
@@ -126,15 +121,9 @@ const parseSlot = (entry: string): Result.Result<MediaSlot, string> => {
       )
 }
 
-/**
- * Parses `HOME_ASSISTANT_MEDIA_PLAYERS`: comma-separated entries in screen order. Each is
- * `media_player.x` or `media_player.x=power+volume+mute`; the literal `zones` places the speaker
- * zone card.
- */
 export const parseMediaSlots = (raw: string): Result.Result<ReadonlyArray<MediaSlot>, string> =>
   Result.all(Arr.map(splitList(raw), parseSlot))
 
-/** Parses a comma-separated list of entities that must all be in `domain`. */
 export const parseEntityList: {
   (domain: string): (raw: string) => Result.Result<ReadonlyArray<string>, string>
   (raw: string, domain: string): Result.Result<ReadonlyArray<string>, string>
@@ -149,7 +138,6 @@ export const parseEntityList: {
 
 const isZones = (slot: MediaSlot) => Match.valueTags(slot, { Player: () => false, Zones: () => true })
 
-/** The screen order, with the zone card appended when zones exist but no `zones` slot was given. */
 export const mediaLayout = (config: MediaConfig): ReadonlyArray<MediaSlot> => {
   const hasZones = Arr.isReadonlyArrayNonEmpty(config.zones)
   const slots = Arr.filter(config.slots, (slot) => hasZones || !isZones(slot))
@@ -157,7 +145,6 @@ export const mediaLayout = (config: MediaConfig): ReadonlyArray<MediaSlot> => {
   return hasZones && !Arr.some(slots, isZones) ? [...slots, MediaSlot.Zones()] : slots
 }
 
-// Home Assistant MediaPlayerEntityFeature bits.
 const FEATURE = {
   pause: 1,
   volumeSet: 4,
@@ -171,11 +158,9 @@ const FEATURE = {
   play: 16_384,
 } as const
 
-// Feature bits are powers of two, so a bit is set when its quotient is odd.
 const supports = (features: number, ...bits: ReadonlyArray<number>) =>
   Arr.some(bits, (bit) => Math.floor(features / bit) % 2 === 1)
 
-/** The controls a player offers: what Home Assistant supports, narrowed by any configured override. */
 const controlsFor = (
   features: number,
   sources: ReadonlyArray<string>,
@@ -207,11 +192,9 @@ const statusOf = (state: string): MediaPlayerStatus =>
     Match.orElse((): MediaPlayerStatus => 'on')
   )
 
-// Artwork is served by the frame server; the browser only sees a version that changes with the track.
 const artVersion = (picture: Option.Option<string>) =>
   Option.getOrNull(Option.map(picture, (value) => Math.abs(Hash.string(value)).toString(36)))
 
-/** A media card for a configured player; a missing entity shows as unavailable. */
 export const toMediaPlayer: {
   (state: Option.Option<EntityStateResponse>): (player: MediaPlayerConfig) => MediaPlayer
   (player: MediaPlayerConfig, state: Option.Option<EntityStateResponse>): MediaPlayer
@@ -259,7 +242,6 @@ export const toMediaPlayer: {
   })
 )
 
-/** A speaker zone switch; a missing entity shows as unavailable. */
 export const toSpeakerZone: {
   (state: Option.Option<EntityStateResponse>): (entityId: string) => SpeakerZone
   (entityId: string, state: Option.Option<EntityStateResponse>): SpeakerZone
@@ -275,7 +257,6 @@ export const toSpeakerZone: {
   })
 )
 
-/** One Home Assistant service call. */
 export interface ServiceCall {
   readonly domain: 'media_player' | 'switch' | 'button' | 'script'
   readonly service: string
@@ -321,7 +302,6 @@ const buttonCall = (button: Option.Option<string>, label: string): Result.Result
     onSome: (entityId) => Result.succeed({ domain: 'button', service: 'press', data: { entity_id: entityId } }),
   })
 
-/** Maps a requested media change to its service call, or explains why it is not allowed. */
 export const authorizeMediaAction: {
   (action: MediaAction): (config: MediaConfig) => Result.Result<ServiceCall, string>
   (config: MediaConfig, action: MediaAction): Result.Result<ServiceCall, string>
@@ -359,7 +339,6 @@ export const authorizeMediaAction: {
   })
 )
 
-/** Whether artwork may be proxied for this entity: only configured media players. */
 export const isArtworkEntity: {
   (entityId: string): (config: MediaConfig) => boolean
   (config: MediaConfig, entityId: string): boolean
@@ -367,10 +346,8 @@ export const isArtworkEntity: {
   Arr.some(playerConfigs(config), (player) => player.entityId === entityId)
 )
 
-// Home Assistant serves player artwork through its media player proxy; nothing else is fetched.
 const ARTWORK_PREFIX = '/api/media_player_proxy/'
 
-/** The Home Assistant path to fetch artwork from, if the entity reports proxied artwork. */
 export const artworkPath = (state: EntityStateResponse): Option.Option<string> =>
   Arr.findFirst(
     [state.attributes.entity_picture_local, state.attributes.entity_picture],

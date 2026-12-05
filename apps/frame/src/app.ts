@@ -75,7 +75,6 @@ type FrameAppServices =
 
 type FrameAppError = CalendarError | HomeAssistantError | Config.ConfigError
 
-/** Composed frame RPC handlers and live upstream adapters; caller provides `HttpClient` and config. */
 export const FrameAppLive: Layer.Layer<FrameAppServices, FrameAppError, HttpClient.HttpClient> = FrameHandlersLive.pipe(
   Layer.provideMerge(FrameAdaptersLive)
 )

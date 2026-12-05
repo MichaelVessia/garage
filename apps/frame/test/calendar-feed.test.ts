@@ -95,12 +95,9 @@ describe('CalendarFeedLive', () => {
       const colors = yield* feed.occurrences(range).pipe(Effect.map(Arr.map((event) => [event.title, event.color])))
 
       assert.deepStrictEqual(colors, [
-        // The label supersedes the event's colorId.
         ['Swim lesson', '#8e24aa'],
-        // A label from Google's extended palette, reported in upper case.
         ['School call', '#c0ca33'],
         ['Grandparents visiting', '#d50000'],
-        // An unknown colorId falls back to the calendar's colour.
         ['(No title)', '#fa573c'],
       ])
     })

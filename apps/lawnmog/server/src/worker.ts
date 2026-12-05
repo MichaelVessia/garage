@@ -162,7 +162,7 @@ export class Block extends DurableObject<Env> {
       .then(() => undefined)
   }
   public override fetch(request: Request): Promise<Response> {
-    // The Workers runtime calls this method with a native Request.
+    // SAFETY: The Workers runtime calls this method with a native Request.
     // ast-grep-ignore: no-runpromise-in-effect
     return Effect.runPromise(
       handle(request, this.ctx.storage, this.presence).pipe(

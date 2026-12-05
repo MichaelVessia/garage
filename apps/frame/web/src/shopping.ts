@@ -8,22 +8,15 @@ import * as Str from 'effect/String'
 
 import type { ShoppingItem } from '#shared'
 
-// Matching ignores case and surrounding or repeated spaces, so "milk " and "Milk" are one item.
 const normalized = (summary: string): string => Str.toLowerCase(Str.replaceAll(/\s+/gu, ' ')(Str.trim(summary)))
 
-/** An item bought before: the completed entry to reopen and how often it appears on the list. */
 export interface PastItem {
   readonly item: ShoppingItem
   readonly times: number
 }
 
-// Rank by how often an item was bought; ties keep the list's order.
 const byTimes = Order.mapInput(Order.flip(Order.Number), (past: PastItem) => past.times)
 
-/**
- * Completed items not already on the list, most often bought first. The Home Assistant list keeps
- * checked-off items, so they are the household's buying history.
- */
 const pastItems = (items: ReadonlyArray<ShoppingItem>): ReadonlyArray<PastItem> => {
   const open = HashSet.fromIterable(
     Arr.map(
@@ -43,7 +36,6 @@ const pastItems = (items: ReadonlyArray<ShoppingItem>): ReadonlyArray<PastItem> 
   )
 }
 
-/** Past items whose name contains the draft, those that start with it first. */
 export const pastItemsMatching: {
   (draft: string): (items: ReadonlyArray<ShoppingItem>) => ReadonlyArray<PastItem>
   (items: ReadonlyArray<ShoppingItem>, draft: string): ReadonlyArray<PastItem>
@@ -60,7 +52,6 @@ export const pastItemsMatching: {
       ]
 })
 
-/** The item already on the list, or the completed one to reopen, that a typed name refers to. */
 export const sameItem: {
   (summary: string): (items: ReadonlyArray<ShoppingItem>) => Option.Option<ShoppingItem>
   (items: ReadonlyArray<ShoppingItem>, summary: string): Option.Option<ShoppingItem>

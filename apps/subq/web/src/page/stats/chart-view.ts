@@ -40,8 +40,6 @@ const flushDoseSegment = (build: DoseSegmentBuild): ReadonlyArray<DoseSegment> =
 
 const chartColor = (index: number): string => CHART_COLORS[index % CHART_COLORS.length] ?? '#0891b2'
 
-// ---- Pie chart (pure SVG, replaces recharts SimplePieChart) ----
-
 export const viewPieChart = <Message>({
   h,
   data,
@@ -53,7 +51,6 @@ export const viewPieChart = <Message>({
     return h.div.class('text-muted-foreground h-[200px] flex items-center justify-center').children('No data available')
   }
 
-  // d3's pie generator method, not Array#sort — null disables slice reordering
   const pieLayout = pie<ChartDatum>()
     .value(([, value]) => value)
     .padAngle(0.035)
@@ -114,8 +111,6 @@ export const viewPieChart = <Message>({
   )
 }
 
-// ---- Horizontal bar chart (pure HTML, replaces recharts) ----
-
 export const viewBarChart = <Message>({
   h,
   data,
@@ -144,8 +139,6 @@ export const viewBarChart = <Message>({
     )
   )
 }
-
-// ---- Dose history step chart (pure SVG) ----
 
 const DOSE_W = 800
 

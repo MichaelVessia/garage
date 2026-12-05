@@ -22,17 +22,6 @@ import { linearScale, utcScale } from './scale.ts'
 import { CancelledChartZoom, ClearedChartFilter, EndedChartZoom } from './state.ts'
 import type { ChartMessage, ChartState } from './state.ts'
 
-// Ported from web/src/components/stats/weight-trend-chart (React + imperative
-// d3). All layout math is the same pure code; rendering is hyperscript SVG in
-// a fixed 800-wide viewBox (scales responsively), tooltips are anchored at
-// data coordinates instead of following the mouse, and drag-zoom uses
-// per-interval hit strips instead of d3.brush. Touch long-press filtering was
-// not carried over.
-
-// ============================================
-// View
-// ============================================
-
 export interface WeightTrendProps {
   readonly state: ChartState
   readonly weightData: ReadonlyArray<WeightPoint>

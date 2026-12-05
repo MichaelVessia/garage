@@ -16,8 +16,6 @@ import { clockParts, today, weekdayName, weekdayShort } from '../time.js'
 import type { H } from './shared.js'
 import { viewNotice, viewSheet } from './shared.js'
 
-// A weather tone colours a condition's icon and its forecast tile: `base` draws the icon,
-// `accent` its sun, rain, snow, or lightning strokes, and `tint` the tile behind it.
 type WeatherTone = 'sun' | 'partly' | 'cloud' | 'rain' | 'snow' | 'storm' | 'fog' | 'night' | 'wind'
 
 interface Condition {
@@ -26,7 +24,6 @@ interface Condition {
   readonly tone: WeatherTone
 }
 
-// Home Assistant weather condition values, their display labels, icons, and tones.
 const CONDITIONS: ReadonlyArray<readonly [string, Condition]> = [
   ['clear-night', { label: 'Clear', icon: 'moon', tone: 'night' }],
   ['cloudy', { label: 'Cloudy', icon: 'cloud', tone: 'cloud' }],
@@ -58,13 +55,11 @@ export const conditionLabel = (value: string): string => condition(value).label
 
 export const conditionIcon = (value: string): IconName => condition(value).icon
 
-// The class that applies a condition's weather tone to an element and the icons inside it.
 const toneClass = (value: string): string => `wx-${condition(value).tone}`
 
 export const degrees = (value: Option.Option<number>): string =>
   Option.match(value, { onNone: () => '–', onSome: (degree) => `${Math.round(degree)}°` })
 
-// Rain chances below this stay off the screen, so a dry day reads as dry.
 const RAIN_CHANCE_SHOWN = 30
 
 const rainChance = (day: ForecastDay): ReadonlyArray<string> =>
@@ -149,10 +144,6 @@ export const viewWeather: {
   )
 )
 
-// ============================================
-// Weather detail
-// ============================================
-
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
 
 const windLabel = (wind: Wind): string => {
@@ -180,7 +171,6 @@ const viewFacts = (h: H, weather: Weather) =>
     ]
   )
 
-// The hours still ahead, starting with the one in progress.
 const HOURS_SHOWN = 12
 
 const viewHour = (h: H, hour: ForecastHour, timezone: IanaTimezone) => {

@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from '@effect/vitest'
 
 import indexHtml from '../index.html?raw'
 
-// The inline boot watchdog in index.html, run against a page where the app did or did not mount.
 const watchdog = /<script>(?<body>[\s\S]*?)<\/script>/u.exec(indexHtml)?.groups?.body ?? ''
 
 const runWatchdog = () => {
@@ -19,6 +18,7 @@ describe('boot watchdog', () => {
   beforeEach(() => {
     reloads.count = 0
     vi.useFakeTimers()
+    // oxlint-disable-next-line landmines/no-test-doubles -- Observe reload without resetting the DOM that runs the watchdog.
     vi.spyOn(globalThis.location, 'reload').mockImplementation(() => {
       reloads.count += 1
     })

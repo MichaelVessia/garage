@@ -30,7 +30,6 @@ interface HomeAssistantConfigValue {
   readonly media: MediaConfig
 }
 
-/** Connection details and entity IDs for the household Home Assistant. */
 export class HomeAssistantConfig extends Context.Service<HomeAssistantConfig, HomeAssistantConfigValue>()(
   '@garage/frame/home-assistant/services/HomeAssistantConfig'
 ) {
@@ -47,7 +46,6 @@ export class HomeAssistantConfig extends Context.Service<HomeAssistantConfig, Ho
   public static readonly layer: Layer.Layer<HomeAssistantConfig, HomeAssistantError> = Layer.effect(this, this.make)
 }
 
-/** Weather and shopping list operations backed by Home Assistant. */
 export class HomeAssistantApi extends Context.Service<
   HomeAssistantApi,
   {
@@ -57,7 +55,6 @@ export class HomeAssistantApi extends Context.Service<
     readonly updateShoppingItem: (update: ShoppingItemUpdate) => Effect.Effect<void, HomeAssistantError>
     readonly media: Effect.Effect<MediaSnapshot, HomeAssistantError>
     readonly runMediaAction: (action: MediaAction) => Effect.Effect<void, HomeAssistantError | MediaActionRejected>
-    /** Artwork bytes for a configured player, or none when it has no proxied artwork. */
     readonly mediaArtwork: (
       entityId: string
     ) => Effect.Effect<Option.Option<{ readonly bytes: Uint8Array; readonly contentType: string }>, HomeAssistantError>

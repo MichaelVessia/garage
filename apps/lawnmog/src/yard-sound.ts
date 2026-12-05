@@ -1,11 +1,16 @@
+import * as Effect from 'effect/Effect'
+import * as Layer from 'effect/Layer'
+import * as ManagedRuntime from 'effect/ManagedRuntime'
+
 import type { EquippedTool, Tool } from './model.ts'
+
+const browserRuntime = ManagedRuntime.make(Layer.empty)
 
 type Voice = Tool | 'steps'
 
 const sampleRate = 16_000
 const turn = Math.PI * 2
 
-/** Each loop contains a full mechanical cycle or a pair of footfalls. */
 function makeLoop(context: AudioContext, voice: Voice) {
   const duration = voice === 'steps' ? 0.98 : 1
   const buffer = context.createBuffer(1, Math.round(duration * sampleRate), sampleRate)
@@ -158,10 +163,12 @@ export function createYardSound() {
       try {
         state.context ??= new AudioContext()
         if (state.context.state !== 'running') {
-          void state.context.resume().catch(() => {})
+          void state.context
+            .resume()
+            .catch((error: unknown) => browserRuntime.runPromise(Effect.logDebug('Could not resume yard audio', error)))
         }
       } catch {
-        // The browser can disable audio while the game remains available.
+        return
       }
     },
     update(tool: EquippedTool, working: boolean, walking: boolean) {
@@ -200,7 +207,9 @@ export function createYardSound() {
       document.removeEventListener('visibilitychange', visibility)
       silence()
       if (state.context !== undefined) {
-        void state.context.close().catch(() => {})
+        void state.context
+          .close()
+          .catch((error: unknown) => browserRuntime.runPromise(Effect.logDebug('Could not close yard audio', error)))
       }
       delete state.context
     },

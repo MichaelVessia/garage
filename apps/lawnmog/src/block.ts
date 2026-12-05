@@ -131,7 +131,6 @@ function botLot(id: number, tick = 0): Lot {
   }
 }
 
-// The HOA occupies one side of a column. An odd resident count fills the other side.
 export function fillOppositeHome(block: BlockState): BlockState {
   if (block.lots.length % 2 !== 0) {
     return block
@@ -239,7 +238,6 @@ function covers(tool: Tool, center: number, cell: number): boolean {
 
 const moistureChange: Record<Weather, number> = { rain: 13, overcast: -3, sunny: -7 }
 
-// Loose leaves share the patch with deliveries. Remove the oldest delivered leaves first.
 function usedPiles(lot: Lot, patches: Lot['patches']): Pick<Lot, 'returnPiles'> {
   if (lot.returnPiles === undefined || lot.returnPiles.length === 0) {
     return {}
@@ -335,7 +333,6 @@ function advance(block: BlockState, now: number): BlockState {
   const tick = block.tick + elapsed
   let lots = block.lots
   let yardWinner = block.yardWinner ?? null
-  // Limit catch-up work after a long absence. Use the most recent ticks.
   for (let step = Math.max(block.tick + 1, tick - 239); step <= tick; step += 1) {
     lots = Arr.map(lots, (lot) => upkeep(lot, step))
     if (step % yearTicks === 0) {
@@ -360,7 +357,6 @@ type Transition =
   | { readonly kind: 'accepted'; readonly block: BlockState; readonly receipt?: NonNullable<BlockView['receipt']> }
   | { readonly kind: 'rejected'; readonly block: BlockState; readonly reason: Rejection }
 
-// Fill a pile near the curb first. Use the emptiest patch if the whole gust cannot fit.
 function landingCell(patches: Lot['patches'], amount: number) {
   let best = patches.length - 1
   for (let i = patches.length - 1; i >= 0; i--) {

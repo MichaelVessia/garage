@@ -7,8 +7,6 @@ import * as Schema from 'effect/Schema'
 
 import type { InjectionForm } from './model.ts'
 
-// Form validation and schedule-dose matching shared by update and view.
-
 const parseDoseMg = (value: string): Option.Option<DoseMg> => {
   const parsed = Number(value)
 

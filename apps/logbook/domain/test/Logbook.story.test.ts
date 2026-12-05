@@ -700,7 +700,7 @@ const ApiLayer = TestSession.pipe(
   Layer.provideMerge(Logbook.layer(LogbookHandlers).pipe(Layer.provide(Domain.InMemory)))
 )
 
-// The in-process API uses the runtime clock for its projection workers.
+// SAFETY: The in-process API uses the runtime clock for its projection workers.
 // ast-grep-ignore: no-it-live
 it.live('requires a session and reads activity through a page cursor', () =>
   Effect.gen(function* () {

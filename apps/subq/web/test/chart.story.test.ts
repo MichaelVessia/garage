@@ -49,7 +49,6 @@ describe('weight trend chart state', () => {
     const [dragging] = updateChart(initialChartState, StartedChartZoom({ ms: start }))
     expect(dragging.zoomDrag).toEqual({ hoverMs: start, startMs: start })
 
-    // dragging leftwards (hover before start) still commits min..max
     const [hovered] = updateChart(dragging, HoveredChartZoom({ ms: start - 5 * DAY }))
     const [done, zoom] = updateChart(hovered, EndedChartZoom())
     expect(done.zoomDrag).toBeNull()

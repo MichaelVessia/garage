@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, assert, describe, it } from '@effect/vitest'
 import * as Effect from 'effect/Effect'
-import * as P from 'effect/Predicate'
+import * as Schema from 'effect/Schema'
 import { vi } from 'vitest'
 
 import { downloadTextFile } from '../src/adapter/browser-download.ts'
@@ -13,12 +13,20 @@ afterEach(() => {
 
 describe('browser download adapter', () => {
   it.effect('creates and clicks a temporary download anchor, then cleans up', () => {
-    const anchor = document.createElement('a')
-    const click = vi.spyOn(anchor, 'click').mockImplementation(() => {})
-    const revokeObjectUrl = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const clicks: Array<HTMLAnchorElement> = []
+    document.body.addEventListener(
+      'click',
+      (event) => {
+        event.preventDefault()
+        if (Schema.is(Schema.instanceOf(HTMLAnchorElement))(event.target)) {
+          clicks.push(event.target)
+        }
+      },
+      { once: true }
+    )
     const contents = '{"version":"2.0.0"}'
-    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:subq-export')
-    vi.spyOn(document, 'createElement').mockReturnValue(anchor)
+    const createObjectUrl = vi.spyOn(URL, 'createObjectURL')
+    const revokeObjectUrl = vi.spyOn(URL, 'revokeObjectURL')
 
     return Effect.gen(function* () {
       yield* downloadTextFile({
@@ -29,28 +37,25 @@ describe('browser download adapter', () => {
 
       const blob = createObjectUrl.mock.calls[0]?.[0]
 
-      if (!P.isObject(blob) || !P.hasProperty(blob, 'type') || !P.hasProperty(blob, 'size')) {
-        assert.fail('expected a Blob')
-      }
-
-      assert.strictEqual(blob.type, 'application/json')
-      assert.strictEqual(blob.size, contents.length)
-      assert.strictEqual(click.mock.calls.length, 1)
-      assert.strictEqual(anchor.href, 'blob:subq-export')
-      assert.strictEqual(anchor.download, 'subq-export-2026-07-01.json')
-      assert.isFalse(document.body.contains(anchor))
-      assert.deepStrictEqual(revokeObjectUrl.mock.calls, [['blob:subq-export']])
+      const url = createObjectUrl.mock.results[0]?.value
+      assert.instanceOf(blob, Blob)
+      assert.strictEqual(blob?.type, 'application/json')
+      assert.strictEqual(blob?.size, contents.length)
+      assert.lengthOf(clicks, 1)
+      assert.strictEqual(clicks[0]?.href, url)
+      assert.strictEqual(clicks[0]?.download, 'subq-export-2026-07-01.json')
+      assert.isNull(document.querySelector('a'))
+      assert.deepStrictEqual(revokeObjectUrl.mock.calls, [[url]])
     })
   })
 
   it.effect('removes the anchor and revokes the object URL when click fails', () => {
-    const anchor = document.createElement('a')
-    vi.spyOn(anchor, 'click').mockImplementation(() => {
+    // oxlint-disable-next-line landmines/no-test-doubles -- Happy DOM has no API to make a native anchor click throw.
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
       throw new Error('click failed')
     })
-    const revokeObjectUrl = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:failed-export')
-    vi.spyOn(document, 'createElement').mockReturnValue(anchor)
+    const createObjectUrl = vi.spyOn(URL, 'createObjectURL')
+    const revokeObjectUrl = vi.spyOn(URL, 'revokeObjectURL')
 
     return Effect.gen(function* () {
       const error = yield* downloadTextFile({
@@ -60,8 +65,8 @@ describe('browser download adapter', () => {
       }).pipe(Effect.flip)
 
       assert.strictEqual(error._tag, 'BrowserDownloadError')
-      assert.isFalse(document.body.contains(anchor))
-      assert.deepStrictEqual(revokeObjectUrl.mock.calls, [['blob:failed-export']])
+      assert.isNull(document.querySelector('a'))
+      assert.deepStrictEqual(revokeObjectUrl.mock.calls, [[createObjectUrl.mock.results[0]?.value]])
     })
   })
 })

@@ -42,7 +42,6 @@ import { view } from '../src/view.js'
 
 const timezone = IanaTimezone.make('America/New_York')
 
-// Monday 2026-11-02, 10:00 in New York.
 const now = DateTime.makeUnsafe('2026-11-02T15:00:00Z')
 
 const at = (iso: string) => DateTime.makeUnsafe(iso)
@@ -313,7 +312,6 @@ describe('frame app', () => {
       })
     )
 
-    // 23:00 in New York: one idle minute is enough.
     const late = { ...ready, now: at('2026-11-03T04:00:00Z'), lastInteraction: at('2026-11-03T04:00:00Z') }
     Story.story(
       update,
@@ -358,7 +356,6 @@ describe('frame app', () => {
     }
 
     const todayHtml = rendered(loaded)
-    // 10:00 renders one fixed-width box per digit on the Today clock; Today omits the rail clock.
     expect(Option.getOrNull(Str.match(/clock-digit/gu)(todayHtml))).toHaveLength(4)
     expect(Option.getOrNull(Str.match(/clock-digit/gu)(rendered({ ...loaded, screen: 'calendar' })))).toHaveLength(4)
     expect(todayHtml).toContain('Monday, November 2')
@@ -402,7 +399,6 @@ describe('frame app', () => {
       }),
     ]
 
-    // Monday 21:00 in New York: today's only event is over.
     const html = rendered({
       ...ready,
       now: at('2026-11-03T02:00:00Z'),
@@ -410,15 +406,12 @@ describe('frame app', () => {
     })
 
     expect(html).toContain('Nothing else today')
-    // The finished day's rows give way to the next event; nothing points at past rows.
     expect(html).not.toContain('Breakfast')
     expect(html).not.toContain(' more')
     expect(html).toContain('is-next')
     expect(html).toContain('in 13 h')
-    // Tomorrow's next event is marked on the Tomorrow card only, not repeated on Today.
     expect(Option.getOrNull(Str.match(/Dentist/gu)(html))).toHaveLength(1)
 
-    // A next event after tomorrow still shows on Today with its weekday.
     const wednesday = rendered({
       ...ready,
       now: at('2026-11-03T02:00:00Z'),
@@ -440,7 +433,6 @@ describe('frame app', () => {
   })
 
   it('paints each event in its Google Calendar colour with readable text, wherever it appears', () => {
-    // A light extended-palette label for the timed event, a dark red for the all-day one.
     const coloured = Arr.map(events, (event): CalendarEvent => ({
       ...event,
       color: P.isTagged(event, 'AllDayEvent') ? '#d50000' : '#c0ca33',
@@ -463,7 +455,6 @@ describe('frame app', () => {
 
   it('uses the light theme by day and the dark theme from 20:00 to 06:59', () => {
     expect(rendered(ready)).toContain('theme-light')
-    // 20:00 and 06:30 in New York.
     expect(rendered({ ...ready, now: at('2026-11-03T01:00:00Z') })).toContain('theme-dark')
     expect(rendered({ ...ready, now: at('2026-11-02T11:30:00Z') })).toContain('theme-dark')
     expect(rendered({ ...ready, now: at('2026-11-02T12:00:00Z') })).toContain('theme-light')
@@ -506,7 +497,6 @@ describe('frame app', () => {
       Story.model((model) => {
         expect(model.isOffline).toBe(false)
       }),
-      // An upstream failure means the frame server answered.
       Story.message(Message.FailedFetchWeather({ isServerReachable: true })),
       Story.model((model) => {
         expect(model.isOffline).toBe(false)

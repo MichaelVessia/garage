@@ -1,7 +1,6 @@
 import { clockwise, neighbor } from '@garage/beltworks-domain'
 import type { Cell, Command, Direction } from '@garage/beltworks-domain'
 
-// Fill skipped pointer cells with cardinal steps, following the longest axis first.
 export function beltPath({
   start,
   end,

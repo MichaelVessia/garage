@@ -10,11 +10,6 @@ import * as Str from 'effect/String'
 import packageJson from '../package.json' with { type: 'json' }
 import tsconfig from '../tsconfig.base.json' with { type: 'json' }
 
-// The Effect language service ships its full diagnostic list in the schema of
-// the installed @effect/tsgo. Every diagnostic must be configured, so a
-// toolchain upgrade cannot add a rule that silently stays at its default.
-// Deprecated aliases are excluded: configuring one fails the type check with a
-// deprecatedRuleName warning, and its replacement rules are configured instead.
 const TsgoSchema = Schema.fromJsonString(
   Schema.Struct({
     definitions: Schema.Struct({
@@ -25,9 +20,6 @@ const TsgoSchema = Schema.fromJsonString(
   })
 )
 
-// Reports unstable types in exported signatures. It serves published libraries;
-// Garage workspaces are private, and allowedUnstableApis records each accepted
-// unstable module.
 const offDiagnostics = ['apiStabilityLeak']
 
 const [plugin] = tsconfig.compilerOptions.plugins

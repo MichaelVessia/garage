@@ -76,7 +76,6 @@ const ConsoleParams = Schema.Struct({
 
 const fail = (check: string, detail: string) => PreflightFailed.make({ check, message: `${check}: ${detail}` })
 
-// Builds Chromium 106 (matching Android System WebView 106) from the flake.
 const buildChromium = Effect.fn('frame.preflight.buildChromium')(function* () {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
 
@@ -149,7 +148,6 @@ const waitUntilReachable = (url: string, check: string) =>
     Effect.mapError(() => fail(check, `${url} never answered`))
   )
 
-// A minimal Chrome DevTools Protocol session over the page's WebSocket.
 const openPage = Effect.fn('frame.preflight.openPage')(function* () {
   const client = yield* HttpClient.HttpClient
 
@@ -264,7 +262,6 @@ const openPage = Effect.fn('frame.preflight.openPage')(function* () {
 
 const loaded = `!/Loading|unavailable|Offline/.test(document.body.innerText)`
 
-// Match the rail label, not the whole item: Shopping and Logbook can show count badges.
 const clickScreen = (screen: string) =>
   `(() => { const b = [...document.querySelectorAll('.rail-item')].find((el) => el.querySelector('.rail-label')?.innerText.trim().toLowerCase() === '${Str.toLowerCase(screen)}'); if (b) b.click(); return b !== undefined })()`
 

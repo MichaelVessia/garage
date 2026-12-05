@@ -9,9 +9,7 @@ export interface WeightTrajectoryPoint {
 }
 
 export interface WeightTrajectoryRegression {
-  /** Pounds per millisecond. */
   readonly slope: number
-  /** Projected weight in pounds at the Unix epoch. */
   readonly intercept: number
 }
 

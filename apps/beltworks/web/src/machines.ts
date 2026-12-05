@@ -124,7 +124,6 @@ function arrow(g: Graphics, x: number, y: number, color: number) {
     .lineTo(x + 4, y + 2)
     .stroke({ width: 2, color })
 }
-// Geometry is shared across machines. Each animation has a bounded set of phases.
 const animationFrames: Record<string, Array<GraphicsContext>> = {}
 const chevron = new GraphicsContext().moveTo(-4, 4).lineTo(0, -2).lineTo(4, 4).stroke({ width: 2, color: 0x5f_9c_9c })
 const emptyDetail = new GraphicsContext()
@@ -629,7 +628,6 @@ export class Machine extends Container {
         } else {
           const radius = tile / 2
           const sweep = Math.acos(1 - exit / radius)
-          // Fill the rail between two arcs with a flat cross-section at each seam.
           const band: Array<number> = []
           for (const edge of [1, -1]) {
             const r = radius + (edge * width) / 2

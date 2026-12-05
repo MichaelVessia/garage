@@ -53,10 +53,6 @@ import { CalendarMode, Message, Screen } from './message.js'
 import { sameItem } from './shopping.js'
 import { localHour, today, weekStart } from './time.js'
 
-// ============================================
-// Model
-// ============================================
-
 const feed = <S extends Schema.Top>(data: S) =>
   Schema.Struct({
     data: Schema.Option(data),
@@ -67,7 +63,6 @@ const EventsFeed = feed(CalendarEvent.pipe(Schema.Array))
 
 type EventsFeed = typeof EventsFeed.Type
 
-/** A sheet open over the current screen with more about one thing on it. */
 const Detail = Schema.TaggedUnion({
   WeatherDetail: {},
   EventDetail: { event: CalendarEvent },
@@ -116,14 +111,9 @@ export const Model = Schema.Struct({
 
 export type Model = typeof Model.Type
 
-// The frame dims to the ambient clock after this much idle time, sooner at night.
 const IDLE_DAY = Duration.minutes(5)
 
 const IDLE_NIGHT = Duration.minutes(1)
-
-// ============================================
-// Init
-// ============================================
 
 type UpdateReturn = Update.Return<Model, Message, CommandServices>
 
@@ -158,10 +148,6 @@ export const init = (flags: Flags): UpdateReturn => ({
   commands: [FetchSettings(), FetchWeather(), FetchShopping(), FetchReadyToWatch(), FetchLogbookDue({ revision: 0 })],
 })
 
-// ============================================
-// Update
-// ============================================
-
 const succeeded = <A>(data: A) => ({ data: Option.some(data), failed: false })
 
 const online = (model: Model): Model => modifyFields(model, { isOffline: () => false })
@@ -171,7 +157,6 @@ const reachability = (model: Model, isServerReachable: boolean): Model =>
 
 const failed = <A>(current: { readonly data: Option.Option<A> }) => ({ data: current.data, failed: true })
 
-/** The first day the calendar screen shows for its current mode. */
 export const calendarFrom: {
   (anchor: CalendarDate): (mode: CalendarMode) => CalendarDate
   (mode: CalendarMode, anchor: CalendarDate): CalendarDate
@@ -227,7 +212,6 @@ const onTick = (model: Model, now: DateTime.Utc): UpdateReturn => {
   const showPhotos = isAmbient && Option.exists(model.timezone, (timezone) => isPhotoHour({ now, timezone }))
   const startsPhotoSession = showPhotos && !hasAmbientPhotos(model)
 
-  // The frame wakes to its screen, not to a sheet left open before it dimmed.
   const next = modifyFields(model, {
     now: () => now,
     isAmbient: () => isAmbient,
@@ -238,7 +222,6 @@ const onTick = (model: Model, now: DateTime.Utc): UpdateReturn => {
     logbookAction: (action) => (isAmbient ? dismissLogbookConfirmation(action) : action),
   })
 
-  // At local midnight the upcoming window moves forward a day.
   const newDay = Option.filter(
     Option.map(model.timezone, (timezone) => today(now, timezone)),
     (date) => Option.exists(model.timezone, (timezone) => today(model.now, timezone) !== date)
@@ -273,8 +256,6 @@ const onShoppingItem = (model: Model, uid: string, status: ShoppingItemStatus): 
   }
 }
 
-// Blank drafts are ignored; the server trims and length-checks the summary again. A name already
-// on the list is not added twice, and one bought before reopens its completed entry.
 const onSubmitShoppingItem = (model: Model): UpdateReturn => {
   const summary = Str.trim(model.shoppingDraft)
   const cleared = modifyFields(model, { shoppingDraft: () => '' })
@@ -296,7 +277,6 @@ const onSubmitShoppingItem = (model: Model): UpdateReturn => {
   )
 }
 
-// Opens the calendar on a date; a date in another week loads that week.
 const onDate = (model: Model, date: CalendarDate, mode: CalendarMode): UpdateReturn => {
   const isSameWeek = Option.contains(Option.map(model.anchor, weekStart), weekStart(date))
 
@@ -312,7 +292,6 @@ const onDate = (model: Model, date: CalendarDate, mode: CalendarMode): UpdateRet
   return { model: next, commands: isSameWeek ? [] : [FetchWeek({ from: weekStart(date) })] }
 }
 
-// Applies the change the frame expects so taps feel immediate; the action's response replaces it.
 const optimisticPlayer = (player: MediaPlayer, action: MediaAction): MediaPlayer =>
   Match.value(action).pipe(
     Match.tag('PlayPause', ({ entityId }): MediaPlayer =>
@@ -455,7 +434,6 @@ const REFRESH = {
   version: (): Commands => [CheckVersion()],
 }
 
-// A new deploy serves a different version than this page booted with; reload to pick it up.
 const onVersion = (model: Model, version: string): UpdateReturn => ({
   model: online(model),
   commands: Option.exists(model.bootVersion, (booted) => booted !== version) ? [ReloadPage()] : [],
@@ -542,7 +520,6 @@ export const update: {
     FailedFetchUpcoming: ({ isServerReachable }) => ({
       model: modifyFields(reachability(model, isServerReachable), { upcoming: failed }),
     }),
-    // Ignore a week that arrives after the user has paged elsewhere.
     SucceededFetchWeek: ({ from, events }) => ({
       model: Option.contains(Option.map(model.anchor, weekStart), from)
         ? modifyFields(online(model), { week: () => succeeded(events) })
@@ -596,10 +573,6 @@ export const update: {
     StartedReload: () => ({ model }),
   })
 )
-
-// ============================================
-// Subscriptions
-// ============================================
 
 const every = (interval: Duration.Input) => Stream.fromSchedule(Schedule.spaced(interval))
 
@@ -665,7 +638,6 @@ export const subscriptions = Subscription.make<Model, Message>()((entry) => ({
       dependenciesToStream: () => every('5 minutes').pipe(Stream.map(() => Message.RefreshDue({ source: 'version' }))),
     }
   ),
-  // Media state changes from remotes and other apps, so poll it only while the Media screen is open.
   mediaRefresh: entry(
     { isVisible: Schema.Boolean },
     {

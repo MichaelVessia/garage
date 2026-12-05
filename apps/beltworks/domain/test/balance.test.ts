@@ -1,4 +1,4 @@
-import { assert, it } from '@effect/vitest'
+import { assert, beforeAll, describe, it } from '@effect/vitest'
 import * as Arr from 'effect/Array'
 import * as Console from 'effect/Console'
 import * as Effect from 'effect/Effect'
@@ -262,7 +262,6 @@ it.each([
   setProgress(r, { milestoneIndex: 7, upgrades: { ...readProgress(r).upgrades, beltSpeed: 15 } })
   const meta = readProgress(r).meta
   setProgress(r, { meta: { ...meta, metaUpgrades: { ...meta.metaUpgrades, beaconResonance: rank } } })
-  // The last beacon is three cells from the extractor.
   const cells = [
     ...[
       { gx: 12, gy: 10 },
@@ -487,109 +486,117 @@ it.each(modes)('credits each milestone bonus once in %s', (mutator) => {
   }
 })
 
-it.effect.each(modes)(
-  'benchmarks a full %s run',
-  (mutator) =>
+function simulateFullRun(mutator: (typeof modes)[number]) {
+  const r = createRuntime(0)
+  setProgress(r, { meta: { ...readProgress(r).meta, mutator } })
+  let ticks = 0
+  function build(name: Parameters<typeof layout>[0]) {
+    place(r, ...layout(name))
+    r.tick(applyEdits)
+  }
+  function runUntil(done: (p: Progress) => boolean) {
+    const start = ticks
+    while (!done(readProgress(r))) {
+      if (ticks - start > 100_000) {
+        throw new Error('Factory stalled at M' + (readProgress(r).milestoneIndex + 1))
+      }
+      advance(r, 1)
+      ticks++
+    }
+  }
+  function stock(value: number, units: number, name: Parameters<typeof layout>[0]) {
+    if ((readProgress(r).vault[value] ?? 0) < units) {
+      build(name)
+      runUntil((p) => (p.vault[value] ?? 0) >= units)
+    }
+  }
+  function upgrade(level: number) {
+    for (const upgrade of ['beltSpeed', 'extractorSpeed', 'combinerSpeed'] as const) {
+      place(r, { type: 'buyUpgrade', upgrade })
+      r.tick(applyEdits)
+      assert.equal(readProgress(r).upgrades[upgrade], level)
+    }
+  }
+  function expand(tier: number) {
+    place(r, { type: 'expandBoard' })
+    r.tick(applyEdits)
+    assert.equal(readProgress(r).boardTier, tier)
+  }
+  const prime = mutator === 'primeRush'
+  const missions = [
+    'one',
+    'three',
+    'seven',
+    prime ? 'eleven' : 'twelve',
+    prime ? 'nineteen' : 'twentyFour',
+    prime ? 'twentyNine' : 'thirtySeven',
+    prime ? 'fortyOne' : 'fortyEight',
+    prime ? 'fiftyNine' : 'seventyTwo',
+    prime ? 'eightyThree' : 'ninetySix',
+    prime ? 'elevenAgain' : 'oneTwentyEight',
+    prime ? 'nineteenAgain' : 'oneFortyFour',
+  ] as const
+  const results: Array<{
+    milestone: number
+    ticks: number
+    stageTicks: number
+    minutes: number
+    cores: number
+    coresPerMinute: number
+  }> = []
+  for (const [index, mission] of missions.entries()) {
+    const start = ticks
+    if (index === 2) {
+      stock(1, 15, 'one')
+      expand(1)
+      upgrade(2)
+    }
+    if (index === 4) {
+      expand(2)
+      stock(3, 60, 'three')
+      upgrade(3)
+    }
+    if (index === 6) {
+      stock(12, 120, 'twelve')
+      stock(24, 80, 'twentyFour')
+      expand(3)
+      stock(7, 135, 'seven')
+      upgrade(4)
+    }
+    build(mission)
+    runUntil((p) => p.milestoneIndex === index + 1)
+    let cores = 0
+    if (index >= 7) {
+      assert.isTrue(r.inspect(hasFueledBeacon), mission)
+      const checkpoint = createRuntimeFromSave(exportSave(r))
+      if (!checkpoint.ok) {
+        throw new Error('Invalid milestone checkpoint')
+      }
+      place(checkpoint.value, { type: 'ascendBoard', mutator: 'standard' })
+      checkpoint.value.tick(applyEdits)
+      cores = readProgress(checkpoint.value).meta.cores
+    }
+    results.push({
+      milestone: index + 1,
+      ticks,
+      stageTicks: ticks - start,
+      minutes: (ticks - start) / 3600,
+      cores,
+      coresPerMinute: (cores * 3600) / ticks,
+    })
+  }
+  return results
+}
+
+describe.each(modes)('full %s run', (mutator) => {
+  let results: ReturnType<typeof simulateFullRun>
+  beforeAll(() => {
+    results = simulateFullRun(mutator)
+  }, 60_000)
+
+  it.effect('reports the expected Foundry Core rates', () =>
     Effect.gen(function* () {
-      const r = createRuntime(0)
-      setProgress(r, { meta: { ...readProgress(r).meta, mutator } })
-      let ticks = 0
-      function build(name: Parameters<typeof layout>[0]) {
-        place(r, ...layout(name))
-        r.tick(applyEdits)
-      }
-      function runUntil(done: (p: Progress) => boolean) {
-        const start = ticks
-        while (!done(readProgress(r))) {
-          if (ticks - start > 100_000) {
-            throw new Error('Factory stalled at M' + (readProgress(r).milestoneIndex + 1))
-          }
-          advance(r, 1)
-          ticks++
-        }
-      }
-      function stock(value: number, units: number, name: Parameters<typeof layout>[0]) {
-        if ((readProgress(r).vault[value] ?? 0) < units) {
-          build(name)
-          runUntil((p) => (p.vault[value] ?? 0) >= units)
-        }
-      }
-      function upgrade(level: number) {
-        for (const upgrade of ['beltSpeed', 'extractorSpeed', 'combinerSpeed'] as const) {
-          place(r, { type: 'buyUpgrade', upgrade })
-          r.tick(applyEdits)
-          assert.equal(readProgress(r).upgrades[upgrade], level)
-        }
-      }
-      function expand(tier: number) {
-        place(r, { type: 'expandBoard' })
-        r.tick(applyEdits)
-        assert.equal(readProgress(r).boardTier, tier)
-      }
-      const prime = mutator === 'primeRush'
-      const missions = [
-        'one',
-        'three',
-        'seven',
-        prime ? 'eleven' : 'twelve',
-        prime ? 'nineteen' : 'twentyFour',
-        prime ? 'twentyNine' : 'thirtySeven',
-        prime ? 'fortyOne' : 'fortyEight',
-        prime ? 'fiftyNine' : 'seventyTwo',
-        prime ? 'eightyThree' : 'ninetySix',
-        prime ? 'elevenAgain' : 'oneTwentyEight',
-        prime ? 'nineteenAgain' : 'oneFortyFour',
-      ] as const
-      const results: Array<{
-        milestone: number
-        ticks: number
-        stageTicks: number
-        minutes: number
-        cores: number
-        coresPerMinute: number
-      }> = []
-      for (const [index, mission] of missions.entries()) {
-        const start = ticks
-        if (index === 2) {
-          stock(1, 15, 'one')
-          expand(1)
-          upgrade(2)
-        }
-        if (index === 4) {
-          expand(2)
-          stock(3, 60, 'three')
-          upgrade(3)
-        }
-        if (index === 6) {
-          stock(12, 120, 'twelve')
-          stock(24, 80, 'twentyFour')
-          expand(3)
-          stock(7, 135, 'seven')
-          upgrade(4)
-        }
-        build(mission)
-        runUntil((p) => p.milestoneIndex === index + 1)
-        let cores = 0
-        if (index >= 7) {
-          assert.isTrue(r.inspect(hasFueledBeacon), mission)
-          const checkpoint = createRuntimeFromSave(exportSave(r))
-          if (!checkpoint.ok) {
-            throw new Error('Invalid milestone checkpoint')
-          }
-          place(checkpoint.value, { type: 'ascendBoard', mutator: 'standard' })
-          checkpoint.value.tick(applyEdits)
-          cores = readProgress(checkpoint.value).meta.cores
-        }
-        results.push({
-          milestone: index + 1,
-          ticks,
-          stageTicks: ticks - start,
-          minutes: (ticks - start) / 3600,
-          cores,
-          coresPerMinute: (cores * 3600) / ticks,
-        })
-      }
-      if (prime) {
+      if (mutator === 'primeRush') {
         assert.isAtLeast(results[6]?.minutes ?? 0, 4.2)
         assert.isAtMost(results[6]?.minutes ?? Infinity, 5)
       }
@@ -600,6 +607,6 @@ it.effect.each(modes)(
         assert.isAbove(row.coresPerMinute, previous, mutator + ' M' + row.milestone)
         previous = row.coresPerMinute
       }
-    }),
-  180_000
-)
+    })
+  )
+})

@@ -23,7 +23,8 @@ export const loadBoard = (storage: () => Store) => (runtime: Runtime) => {
       }
     }
   } catch {
-    // The browser can disable storage or contain an interrupted save.
+    runtime.tick(generate(0))
+    return undefined
   }
   runtime.tick(generate(0))
   return undefined

@@ -3,10 +3,6 @@ import * as HashMap from 'effect/HashMap'
 import * as Option from 'effect/Option'
 import * as Str from 'effect/String'
 
-// ============================================
-// Colors (ported from chart-colors.ts)
-// ============================================
-
 const DOSE_COLORS = HashMap.make(
   ['2.5', '#64748b'],
   ['5', '#0891b2'],

@@ -15,7 +15,6 @@ import { classes, colorAttributes, colorClass, untilLabel, viewSheet } from './s
 
 const dayLabel = (date: CalendarDate): string => `${weekdayName(date)}, ${monthDay(date)}`
 
-// "1 h 30 min", "45 min", "2 h".
 const durationLabel = (event: TimedEvent): string => {
   const minutes = Math.round((DateTime.toEpochMillis(event.end) - DateTime.toEpochMillis(event.start)) / 60_000)
   const hours = Math.floor(minutes / 60)
@@ -39,7 +38,6 @@ const whenTimed = (event: TimedEvent, timezone: IanaTimezone): ReadonlyArray<str
   return [dayLabel(startDate), `${range} · ${durationLabel(event)}`]
 }
 
-// All-day events end on an exclusive date, so the last day shown is the one before it.
 const whenAllDay = (event: AllDayEvent): ReadonlyArray<string> => {
   const last = addCalendarDays(event.endDate, -1)
 

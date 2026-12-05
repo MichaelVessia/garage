@@ -8,8 +8,8 @@
     "build": "bun run --filter '*' build",
     "dead-code": "fallow dead-code --no-production --unused-files --unused-deps --unresolved-imports --unlisted-deps --circular-deps --re-export-cycles --boundary-violations --policy-violations --stale-suppressions",
     "typecheck": "effect-tsgo tsrs --noEmit --project tsconfig.scripts.json && bun run --filter '*' typecheck",
-    "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives-severity=error --config oxlint.config.mjs scripts apps/*/src apps/*/test apps/*/scripts apps/*/alchemy.run.ts apps/*/{domain,server,web}/{src,test}",
-    "lint:fix": "oxlint --type-aware --report-unused-disable-directives-severity=error --config oxlint.config.mjs --fix scripts apps/*/src apps/*/test apps/*/scripts apps/*/alchemy.run.ts apps/*/{domain,server,web}/{src,test}",
+    "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives-severity=error --config oxlint.config.mjs scripts apps/*/src apps/*/test apps/*/scripts apps/*/alchemy.run.ts apps/*/{domain,server,web}/{src,test} vitest.config.ts oxlint.config.mjs apps/*/vitest.config.ts apps/*/{domain,server,web}/vitest.config.ts",
+    "lint:fix": "oxlint --type-aware --report-unused-disable-directives-severity=error --config oxlint.config.mjs --fix scripts apps/*/src apps/*/test apps/*/scripts apps/*/alchemy.run.ts apps/*/{domain,server,web}/{src,test} vitest.config.ts oxlint.config.mjs apps/*/vitest.config.ts apps/*/{domain,server,web}/vitest.config.ts",
     "format": "oxfmt --config oxfmt.config.mjs --check scripts .fallowrc.json package.json tsconfig.json tsconfig.base.json tsconfig.scripts.json vitest.config.ts && bun run --filter '*' format",
     "format:fix": "oxfmt --config oxfmt.config.mjs scripts .fallowrc.json package.json tsconfig.json tsconfig.base.json tsconfig.scripts.json vitest.config.ts && bun run --filter '*' format:fix",
     "test": "vitest run scripts && bun run --filter '*' test",
@@ -18,6 +18,8 @@
     "validate:fast": "bun run typecheck && bun run lint && bun run dead-code && bun run format && bun run ast-grep && bun run ast-grep:test && bun run test",
     "validate": "bun run validate:fast",
     "validate:release": "bun run validate:fast && bun run build && bash scripts/nix-smoke.sh",
+    "vendor:agent-sources": "bash scripts/vendor-agent-sources.sh",
+    "worker:startup-report": "bun run scripts/worker-startup-report.ts",
     "postinstall": "effect-tsgo patch --typescript --oxlint",
     "prepare": "lefthook install"
   },
@@ -30,6 +32,7 @@
     "@effect/tsgo": "0.73.2",
     "@effect/vitest": "4.2.0",
     "@enfect/oxlint": "0.10.0",
+    "@interfere/landmines": "0.4.0",
     "@oxlint/plugins": "1.94.0",
     "@types/bun": "1.4.0",
     "effect": "4.2.0",
@@ -47,5 +50,8 @@
     "@effect/platform-browser": "4.2.0",
     "@effect/sql-sqlite-do": "4.2.0"
   },
-  "trustedDependencies": ["@ast-grep/cli"]
+  "trustedDependencies": ["@ast-grep/cli"],
+  "patchedDependencies": {
+    "@interfere/landmines@0.4.0": "patches/@interfere%2Flandmines@0.4.0.patch"
+  }
 }

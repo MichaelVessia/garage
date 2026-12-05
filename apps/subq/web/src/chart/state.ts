@@ -5,10 +5,6 @@ import * as Schema from 'effect/Schema'
 import * as Struct from 'effect/Struct'
 import * as UiSchema from 'effect/ui/UiSchema'
 
-// ============================================
-// Chart state (lives inside the stats page model)
-// ============================================
-
 const ChartTooltip = Schema.Struct({
   x: Schema.Finite,
   y: Schema.Finite,
@@ -29,10 +25,6 @@ export const ChartState = Schema.Struct({
 export type ChartState = typeof ChartState.Type
 
 export const initialChartState: ChartState = { filter: null, tooltip: null, zoomDrag: null }
-
-// ============================================
-// Chart messages
-// ============================================
 
 export const ChartMessage = UiSchema.TaggedEnum({
   HoveredChartTooltip: {
@@ -65,7 +57,6 @@ export type ChartMessage = typeof ChartMessage.Type
 
 type ChartUpdate = readonly [ChartState, Option.Option<{ readonly startMs: number; readonly endMs: number }>]
 
-// Returns the new state plus a committed zoom range when a drag completes.
 export const updateChart: {
   (message: ChartMessage): (state: ChartState) => ChartUpdate
   (state: ChartState, message: ChartMessage): ChartUpdate

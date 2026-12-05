@@ -22,7 +22,6 @@ const application = Runtime.makeElement({
   flags: DateTime.now.pipe(
     Effect.map((now) => ({
       now,
-      // The server stamps the page it serves with its version; absent under the Vite dev server.
       bootVersion: Option.fromNullishOr(document.querySelector('meta[name="frame-version"]')?.getAttribute('content')),
     }))
   ),

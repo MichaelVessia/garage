@@ -1,4 +1,9 @@
+import * as Effect from 'effect/Effect'
+import * as Layer from 'effect/Layer'
+import * as ManagedRuntime from 'effect/ManagedRuntime'
 import * as MutableHashSet from 'effect/MutableHashSet'
+const browserRuntime = ManagedRuntime.make(Layer.empty)
+
 export function worldControls({ canvas, host }: { canvas: HTMLCanvasElement; host: HTMLElement }) {
   const listeners = new AbortController()
   const options = { signal: listeners.signal }
@@ -88,7 +93,9 @@ export function worldControls({ canvas, host }: { canvas: HTMLCanvasElement; hos
     'dblclick',
     () => {
       if (document.pointerLockElement === null) {
-        void canvas.requestPointerLock?.()?.catch(() => {})
+        void canvas
+          .requestPointerLock?.()
+          ?.catch((error: unknown) => browserRuntime.runPromise(Effect.logDebug('Pointer lock request failed', error)))
       }
     },
     options

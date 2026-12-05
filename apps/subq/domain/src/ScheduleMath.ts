@@ -33,9 +33,6 @@ export const NextScheduledDose = Schema.Struct({
 })
 export type NextScheduledDose = typeof NextScheduledDose.Type
 
-/**
- * Summary of a completed injection associated with a schedule phase.
- */
 export const PhaseInjectionSummary = Schema.Struct({
   id: InjectionId,
   administeredAt: Schema.DateTimeUtc,
@@ -44,10 +41,6 @@ export const PhaseInjectionSummary = Schema.Struct({
 })
 export type PhaseInjectionSummary = typeof PhaseInjectionSummary.Type
 
-/**
- * Progress and details for a single phase in the schedule view.
- * If durationDays is null, the phase is indefinite (no end date).
- */
 export const SchedulePhaseView = Schema.Struct({
   id: SchedulePhaseId,
   order: PhaseOrder,
@@ -62,10 +55,6 @@ export const SchedulePhaseView = Schema.Struct({
 })
 export type SchedulePhaseView = typeof SchedulePhaseView.Type
 
-/**
- * Full schedule view with all phases and their progress.
- * If endDate is null, the schedule has an indefinite final phase.
- */
 export const ScheduleView = Schema.Struct({
   id: ScheduleId,
   name: ScheduleName,
@@ -320,7 +309,6 @@ export interface ScheduleInferencePhase {
   readonly doseMg: DoseMg
 }
 
-/** Draft schedule inferred from canonical injection history in the persisted timezone. */
 export interface ScheduleInferenceDraft {
   readonly name: string
   readonly compound: MedicationCompound
@@ -336,7 +324,6 @@ const earliestInstant = (dates: Arr.NonEmptyReadonlyArray<DateTime.Utc>): DateTi
   )
 }
 
-/** Infer a schedule draft by finding the first local-calendar use of each numeric dose. */
 export const inferScheduleDraftFromInjections: {
   (timezone: IanaTimezone): (injections: ReadonlyArray<InjectionEntry>) => Option.Option<ScheduleInferenceDraft>
   (injections: ReadonlyArray<InjectionEntry>, timezone: IanaTimezone): Option.Option<ScheduleInferenceDraft>

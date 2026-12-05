@@ -66,7 +66,7 @@ it.effect('serves health without credentials and requires credentials on API rou
   }).pipe(Effect.provide(server))
 )
 
-// The in-memory model uses the live clock for projection workers.
+// SAFETY: The in-memory model uses the live clock for projection workers.
 // ast-grep-ignore: no-it-live
 it.live('returns only due maintenance and expiring warranties for active assets', () =>
   Effect.gen(function* () {
@@ -212,7 +212,7 @@ it.live('returns only due maintenance and expiring warranties for active assets'
   }).pipe(Effect.provide(server))
 )
 
-// The in-memory model uses the live clock for projection workers.
+// SAFETY: The in-memory model uses the live clock for projection workers.
 // ast-grep-ignore: no-it-live
 it.live('uses a 25-hour due window by default and accepts a meter override', () =>
   Effect.gen(function* () {
@@ -270,7 +270,7 @@ it.live('uses a 25-hour due window by default and accepts a meter override', () 
   }).pipe(Effect.provide(server))
 )
 
-// The HTTP read waits for the live projection worker after the write.
+// SAFETY: The HTTP read waits for the live projection worker after the write.
 // ast-grep-ignore: no-it-live
 it.live('protects the OpenAPI document and serves HTTP commands and reads', () =>
   Effect.gen(function* () {
@@ -345,7 +345,7 @@ const mcp = (method: string, params: Readonly<Record<string, Schema.Json>> = {},
     return yield* handle('/mcp', { method: 'POST', headers, body })
   })
 
-// The MCP read waits for the live projection worker after the write.
+// SAFETY: The MCP read waits for the live projection worker after the write.
 // ast-grep-ignore: no-it-live
 it.live('discovers, lists, and calls Logbook MCP tools over HTTP', () =>
   Effect.gen(function* () {
@@ -456,7 +456,7 @@ it.live('discovers, lists, and calls Logbook MCP tools over HTTP', () =>
   }).pipe(Effect.provide(server))
 )
 
-// The HTTP reads wait for the live projection workers after the writes.
+// SAFETY: The HTTP reads wait for the live projection workers after the writes.
 // ast-grep-ignore: no-it-live
 it.live('retries pending work commands through HTTP and MCP without duplicating spend or history', () =>
   Effect.gen(function* () {

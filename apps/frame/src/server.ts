@@ -34,7 +34,6 @@ const RpcRoute = RpcServer.layerHttp({ group: FrameRpcs, path: '/rpc', protocol:
 
 const VERSION_META = 'frame-version'
 
-/** Fingerprint `index.html` into a build version; it names every content-hashed Vite asset. */
 export const fingerprintHtml = (html: string): string => `${Math.abs(Hash.string(html)).toString(16)}-${html.length}`
 
 const withVersionMeta = (html: string, version: string): string =>
@@ -50,7 +49,6 @@ const makeHealthAndPage = (indexHtml: string, buildId: Option.Option<string>) =>
     HttpServerResponse.setHeader('cache-control', 'no-cache')
   )
 
-  // Readiness doubles as the version probe the SPA polls to pick up new deploys.
   const HealthRoute = HttpRouter.add(
     'GET',
     '/health',
@@ -82,7 +80,6 @@ const decodeEmbeddedAssets = (web: EmbeddedWeb): HashMap.HashMap<string, Decoded
     )
   )
 
-/** Where the server reads the built SPA from: a directory on disk or an embedded bundle. */
 export type WebAssets = Data.TaggedEnum<{
   readonly Directory: { readonly webRoot: string }
   readonly Embedded: { readonly web: EmbeddedWeb }
@@ -164,7 +161,6 @@ const embeddedSpaRoutes = (web: EmbeddedWeb, buildId: Option.Option<string>) => 
   return Layer.merge(HealthRoute, StaticRoute)
 }
 
-// Serves the built SPA and its version. Unknown paths fall back to index.html so client routes survive a reload.
 const spaRoutes = (webAssets: WebAssets, buildId: Option.Option<string>) =>
   Match.valueTags(webAssets, {
     Directory: ({ webRoot }) => directorySpaRoutes(webRoot, buildId),
@@ -173,8 +169,6 @@ const spaRoutes = (webAssets: WebAssets, buildId: Option.Option<string>) =>
 
 const ARTWORK_PATH = '/media/art/'
 
-// Media artwork comes from Home Assistant, which the frame cannot reach. Only configured players are
-// served; the browser never sees Home Assistant URLs or the token.
 const ArtworkRoute = Layer.unwrap(
   Effect.gen(function* () {
     const homeAssistant = yield* HomeAssistantApi
@@ -260,7 +254,6 @@ type FrameRoutesServices =
   | Layer.Services<typeof GalleryRoutes>
   | Layer.Services<ReturnType<typeof directorySpaRoutes>>
 
-/** Health, RPC, media artwork, and SPA routes for the frame server. `buildId` names the deployed build. */
 export const frameRoutes = ({
   webAssets,
   buildId,

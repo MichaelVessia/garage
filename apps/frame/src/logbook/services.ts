@@ -124,7 +124,6 @@ export class LogbookFeed extends Context.Service<
       timeToLive: (exit) => (Exit.isSuccess(exit) ? REPORT_TTL : Duration.zero),
     })
 
-    // Keep due reads from filling the cache between the write and the projection update.
     const reportLock = yield* Semaphore.make(1)
     const completeUrl = `${Str.replace(/\/$/u, '')(Str.trim(baseUrl.value))}/v1/CompleteTask`
     const freshDue = Cache.get(cache, 'due')

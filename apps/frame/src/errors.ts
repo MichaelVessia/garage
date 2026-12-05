@@ -75,7 +75,6 @@ const envFix = "Provision the frame's environment file on the deployment host; s
 
 export const envMissing = envMissingFactory({ error: FrameEnvMissingError, code: 'FRAME_ENV_MISSING', fix: envFix })
 
-/** A set environment variable whose value the frame cannot use. The reason never includes a credential. */
 export const envInvalid = ({
   variable,
   reason,
@@ -85,14 +84,11 @@ export const envInvalid = ({
 }): FrameEnvInvalidError =>
   FrameEnvInvalidError.make({ code: 'FRAME_ENV_INVALID', message: `${variable} is invalid: ${reason}`, fix: envFix })
 
-/** An adapter failure: a fixed message and, optionally, the cause kept for diagnosis. */
 interface AdapterFailure {
   readonly message: string
   readonly cause?: unknown
 }
 
-// The service account key and access tokens are credentials, so adapter messages never include them or an
-// upstream error message.
 export const calendarUnreachable: (failure: AdapterFailure) => CalendarUnreachableError = unreachableFactory({
   error: CalendarUnreachableError,
   code: 'CALENDAR_UNREACHABLE',

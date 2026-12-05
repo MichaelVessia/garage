@@ -26,10 +26,6 @@ import {
 } from './model.ts'
 import type { ScheduleForm, ScheduleMessage } from './model.ts'
 
-// ============================================
-// Schedule form view
-// ============================================
-
 const scheduleSubmitLabel = (form: ScheduleForm): string => {
   if (form.submitting) {
     return 'Saving...'

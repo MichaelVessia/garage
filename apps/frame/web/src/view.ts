@@ -22,10 +22,6 @@ import { classes, viewClockDigits } from './view/shared.js'
 import { viewShopping } from './view/shopping.js'
 import { viewWeatherDetail } from './view/weather.js'
 
-// ============================================
-// Rail
-// ============================================
-
 const RAIL: ReadonlyArray<readonly [Screen, string, IconName]> = [
   ['today', 'Today', 'today'],
   ['calendar', 'Calendar', 'calendar'],
@@ -78,7 +74,6 @@ const viewRail = (h: H, model: Model) =>
           h.div([h.Class('rail-offline'), h.Role('status')], [icon(h, 'offline', 'rail-icon'), 'Offline']),
         ],
       }),
-      // Today shows the large clock, so the rail clock appears only on the other screens.
       ...viewRailClock(h, model),
     ]
   )
@@ -104,10 +99,6 @@ const viewRailClock = (h: H, model: Model): ReadonlyArray<Html> =>
           })
         ),
       ]
-
-// ============================================
-// Root
-// ============================================
 
 const viewDetail = (h: H, model: Model, timezone: IanaTimezone): ReadonlyArray<Html> =>
   Arr.map(Arr.fromOption(model.detail), (detail) =>

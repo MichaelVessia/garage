@@ -29,10 +29,6 @@ import type { WeightForm, WeightMessage, WeightPage } from './model.ts'
 
 const PAGE_SIZE = 10
 
-// ============================================
-// View
-// ============================================
-
 const byWeight: Order.Order<WeightEntry> = Order.mapInput(Order.Number, (log: WeightEntry) => log.weightLbs)
 
 const byDatetime: Order.Order<WeightEntry> = Order.mapInput(DateTime.Order, (log: WeightEntry) => log.recordedAt)

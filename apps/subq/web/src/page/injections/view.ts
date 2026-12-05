@@ -26,10 +26,6 @@ import type { InjectionsMessage, InjectionsPage } from './model.ts'
 
 const PAGE_SIZE = 10
 
-// ============================================
-// View
-// ============================================
-
 type SortColumn = InjectionsPage['sortColumn']
 
 const logOrder = (column: SortColumn): Order.Order<InjectionEntry> => {

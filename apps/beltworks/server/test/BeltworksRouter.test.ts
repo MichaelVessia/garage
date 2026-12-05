@@ -72,7 +72,6 @@ it.effect('saves, advances and shares a factory without credentials', () =>
     const path = '/api/saves/player-1234'
     const board = createRuntime(0)
     assert.equal(catchUp({ runtime: board, elapsedMs: 3_600_000 }).offlineTicks, 0)
-    // Seed zero has an active contract for threes at index seven.
     const contract = sideContract(0, 7)
     assert.equal(contract.value, 3)
     board.tick(

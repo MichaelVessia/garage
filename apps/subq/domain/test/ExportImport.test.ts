@@ -17,7 +17,6 @@ import { Subq, SubqHandlers } from '../src/Subq.model.ts'
 import { SubqApi } from '../src/SubqApi.api.ts'
 import { journalCalculations, journalScheduleProgress } from './support/journalCalculations.ts'
 import { legacyFixture } from './support/legacyFixture.ts'
-// Captured from the trunk SQLite-backed stats service and pure calculators at 6d671dce.
 import trunkResults from './support/trunkResults.json'
 
 const TestSession = Layer.succeed(Session, (effect, { headers }) =>
@@ -31,7 +30,7 @@ const ApiLayer = TestSession.pipe(Layer.provideMerge(Subq.layer(SubqHandlers).pi
 const indexed = <A extends { readonly id: string }>(entries: ReadonlyArray<A>) =>
   Record.fromIterableBy(entries, (entry) => entry.id)
 
-// The in-process API uses the runtime clock for its projection workers.
+// SAFETY: The in-process API uses the runtime clock for its projection workers.
 // ast-grep-ignore: no-it-live
 it.live('imports a v3 journal and reproduces trunk calculations from the three live views', () =>
   Effect.gen(function* () {

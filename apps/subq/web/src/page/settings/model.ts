@@ -2,10 +2,6 @@ import { JournalSnapshot } from '@garage/subq-domain/ExportFormat'
 import * as Schema from 'effect/Schema'
 import * as UiSchema from 'effect/ui/UiSchema'
 
-// ============================================
-// Model
-// ============================================
-
 export const SettingsModel = Schema.Struct({
   preferenceSubmitting: Schema.Boolean,
   preferenceError: Schema.NullOr(Schema.String),
@@ -29,10 +25,6 @@ export const initialSettingsModel: SettingsModel = {
   preferenceSubmitting: false,
   timezoneInput: '',
 }
-
-// ============================================
-// Messages
-// ============================================
 
 export const SettingsPageMessage = UiSchema.TaggedEnum({
   ClickedSettingsWeightUnit: {

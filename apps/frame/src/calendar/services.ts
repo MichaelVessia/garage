@@ -15,23 +15,17 @@ import { envInvalid, envMissing } from '../errors.js'
 import type { CalendarError } from '../errors.js'
 import { configReaders } from '../integration-http/index.js'
 
-/** An instant range; `end` is exclusive. */
 export interface InstantRange {
   readonly start: DateTime.Utc
   readonly end: DateTime.Utc
 }
 
-/** The Google service account the frame signs in as. */
 interface ServiceAccount {
   readonly clientEmail: string
   readonly privateKey: Redacted.Redacted
   readonly tokenUri: string
 }
 
-/**
- * The family calendar's Google Calendar ID, the service account it is shared with, and the calendar's own colour.
- * Google keeps a calendar's colour per viewer, so the frame cannot read the household's choice and is told it.
- */
 interface CalendarConfigValue {
   readonly calendarId: string
   readonly serviceAccount: ServiceAccount
@@ -52,7 +46,6 @@ export class CalendarConfig extends Context.Service<CalendarConfig, CalendarConf
   public static readonly layer: Layer.Layer<CalendarConfig, CalendarError> = Layer.effect(this, this.make)
 }
 
-/** Occurrences of the family calendar inside an instant range. */
 export class CalendarFeed extends Context.Service<
   CalendarFeed,
   {
@@ -62,7 +55,6 @@ export class CalendarFeed extends Context.Service<
 
 const { readRequiredSecret, readRequiredString } = configReaders(envMissing)
 
-// The JSON key file Google issues for a service account; other fields are ignored.
 const ServiceAccountKey = Schema.fromJsonString(
   Schema.Struct({
     client_email: Schema.NonEmptyString,
@@ -92,7 +84,6 @@ const readServiceAccount = Effect.fn('frame.calendar.readServiceAccount')(functi
   } satisfies ServiceAccount
 })
 
-// Uncoloured events show in this colour, as they do in Google Calendar; unset keeps them neutral.
 const readCalendarColor = Effect.fn('frame.calendar.readCalendarColor')(function* () {
   const raw = yield* Config.String('GOOGLE_CALENDAR_COLOR').pipe(
     Config.option,

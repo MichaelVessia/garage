@@ -32,7 +32,7 @@ function rememberSeat(room: typeof RoomAdmission.Type) {
   try {
     localStorage.setItem(key(room.roomId), room.token)
   } catch {
-    // The current connection can still use its token when storage is unavailable.
+    return
   }
 }
 type Network = { socket?: WebSocket }

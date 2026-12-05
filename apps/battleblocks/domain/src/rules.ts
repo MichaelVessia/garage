@@ -32,7 +32,6 @@ function randomStep(state: number): readonly [number, number] {
 }
 
 function shuffle(cards: ReadonlyArray<CardValue>, rngState: number): readonly [number, ReadonlyArray<CardValue>] {
-  // Each Fisher-Yates step fixes one more card at the end of the deck.
   return Arr.reduceRight(
     cards,
     [rngState, cards] satisfies readonly [number, ReadonlyArray<CardValue>],

@@ -1,8 +1,6 @@
 import { neighbor } from '../src/index.ts'
 import type { Command } from '../src/index.ts'
 
-// Each path starts with a machine. The letters give its output direction and
-// each following belt direction. All coordinates use seed zero.
 type Path = readonly [x: number, y: number, machine: 'extractor' | 'add' | 'mul' | 'beacon', directions: string]
 const layouts = {
   one: [[13, 12, 'extractor', 'SEEEE']],
@@ -25,7 +23,6 @@ const layouts = {
     [10, 14, 'extractor', 'SSEEEEEE'],
     [21, 13, 'extractor', 'WWSWSWSW'],
   ],
-  // Prime Rush: 4 + 4 + 3.
   eleven: [
     [17, 14, 'add', 'N'],
     [16, 15, 'add', 'NE'],
@@ -38,7 +35,6 @@ const layouts = {
     [7, 20, 'extractor', 'EEEEEEENNNNNNNNES'],
     [10, 13, 'extractor', 'EEENNEEEEEESSSWWWWN'],
   ],
-  // Prime Rush: 3 × 4 + 7.
   nineteen: [
     [17, 15, 'add', 'NN'],
     [15, 15, 'mul', 'EE'],
@@ -53,7 +49,6 @@ const layouts = {
     [7, 21, 'extractor', 'EEEEEEEEEEEEEEENNNNNNNNWS'],
     [13, 12, 'extractor', 'EEENEEEESS'],
   ],
-  // Prime Rush: 4 × 7 + 1.
   twentyNine: [
     [19, 12, 'add', 'W'],
     [19, 15, 'mul', 'NNN'],
@@ -69,7 +64,6 @@ const layouts = {
     [16, 6, 'extractor', 'WSSSSSS'],
     [10, 13, 'extractor', 'EEEEEN'],
   ],
-  // Prime Rush: 5 × 8 + 1.
   fortyOne: [
     [19, 14, 'add', 'WN'],
     [21, 15, 'mul', 'WWN'],
@@ -90,7 +84,6 @@ const layouts = {
     [11, 25, 'beacon', 'N'],
     [10, 14, 'extractor', 'WWWWSSSSSSSEEEESSSSE'],
   ],
-  // Prime Rush: 6 × 9 + 5.
   fiftyNine: [
     [16, 14, 'add', 'NE'],
     [14, 15, 'mul', 'ENE'],
@@ -117,7 +110,6 @@ const layouts = {
     [21, 12, 'beacon', 'N'],
     [24, 10, 'extractor', 'WWWSS'],
   ],
-  // Prime Rush: 9 × 9 + 2.
   eightyThree: [
     [20, 11, 'add', 'WWWS'],
     [21, 13, 'extractor', 'WNN'],

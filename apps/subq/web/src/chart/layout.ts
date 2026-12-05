@@ -8,10 +8,6 @@ import { getDoseColor } from './colors.ts'
 import type { linearScale, utcScale } from './scale.ts'
 import type { ChartState } from './state.ts'
 
-// ============================================
-// Data types (plain, computed from RPC results)
-// ============================================
-
 export interface WeightPoint {
   readonly date: Date
   readonly weight: number
@@ -36,10 +32,6 @@ export interface ZoomRange {
   readonly start: Date
   readonly end: Date
 }
-
-// ============================================
-// Pure layout (ported from hooks/*)
-// ============================================
 
 export const PILL = { HEIGHT: 18, MIN_GAP_X: 4, VERTICAL_GAP: 4, WIDTH: 44 } as const
 
@@ -266,7 +258,6 @@ export const computePills: {
   }
 )
 
-// Scales and derived dimensions shared by every chart layer.
 export interface ChartFrame {
   readonly margin: { readonly bottom: number; readonly left: number; readonly right: number; readonly top: number }
   readonly width: number

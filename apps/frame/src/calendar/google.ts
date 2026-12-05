@@ -17,7 +17,6 @@ import type { CalendarEvent, IanaTimezone } from '#shared'
 import { calendarDecodeError } from '../errors.js'
 import type { InstantRange } from './services.js'
 
-// Google Calendar's shades for the classic `colorId` palette, as its web app draws them.
 const CLASSIC_COLORS = HashMap.fromIterable<string, EventColor>(
   R.toEntries({
     '1': '#7986cb',
@@ -34,17 +33,13 @@ const CLASSIC_COLORS = HashMap.fromIterable<string, EventColor>(
   })
 )
 
-/** What an event's colour can come from besides its own `colorId`. */
 export interface CalendarPalette {
-  /** The calendar's event labels by ID; a label supersedes `colorId`. */
   readonly labels: HashMap.HashMap<string, EventColor>
-  /** The calendar's own colour, which Google shows for events without a label or `colorId`. */
   readonly calendarColor: Option.Option<EventColor>
 }
 
 const decodeColor = Schema.decodeUnknownOption(EventColor)
 
-/** The calendar's event labels with a usable colour, by label ID. */
 export const labelColors = (labels: ReadonlyArray<EventLabel>): HashMap.HashMap<string, EventColor> =>
   HashMap.fromIterable(
     Arr.flatMap(labels, (label) =>
@@ -57,7 +52,6 @@ export const labelColors = (labels: ReadonlyArray<EventLabel>): HashMap.HashMap<
     )
   )
 
-// Google resolves an event's colour from its label, then its `colorId`, then the calendar's colour.
 const colorOf = (event: Event, palette: CalendarPalette): Option.Option<EventColor> =>
   Option.fromNullishOr(event.eventLabelId).pipe(
     Option.flatMap((labelId) => HashMap.get(palette.labels, labelId)),
@@ -70,7 +64,6 @@ const colorOf = (event: Event, palette: CalendarPalette): Option.Option<EventCol
 const text = (value: Option.Option<string>): Option.Option<string> =>
   Option.filter(Option.map(value, Str.trim), (trimmed) => trimmed !== '')
 
-// Google stores descriptions written in its editor as HTML; the frame shows them as plain lines.
 const HTML_TO_TEXT: ReadonlyArray<readonly [RegExp, string]> = [
   [/<br\s*\/?>|<(?:p|div)(?:\s[^>]*)?>/giu, '\n'],
   [/<li(?:\s[^>]*)?>/giu, '\n• '],
@@ -102,7 +95,6 @@ const dateOf = (time: Option.Option<EventDateTime>): Option.Option<CalendarDate>
     decodeDate
   )
 
-// Timed events carry RFC 3339 instants; all-day events carry local dates with an exclusive end.
 const toCalendarEvent = (event: Event, palette: CalendarPalette): Option.Option<CalendarEvent> =>
   Option.flatMap(Option.fromNullishOr(event.id), (id) => {
     const details = {
@@ -139,13 +131,11 @@ const startOf = (event: CalendarEvent, timezone: IanaTimezone): DateTime.Utc =>
 const byStart = (timezone: IanaTimezone): Order.Order<CalendarEvent> =>
   Order.mapInput(DateTime.Order, (event: CalendarEvent) => startOf(event, timezone))
 
-/** The RFC 3339 bounds of an events request. */
 interface ListWindow {
   readonly timeMin: string
   readonly timeMax: string
 }
 
-/** The request window Google Calendar expects for `range`. */
 export const listWindow = (range: InstantRange): ListWindow => ({
   timeMin: DateTime.formatIso(range.start),
   timeMax: DateTime.formatIso(range.end),
@@ -153,17 +143,11 @@ export const listWindow = (range: InstantRange): ListWindow => ({
 
 type OccurrencesEffect = Effect.Effect<ReadonlyArray<CalendarEvent>, ReturnType<typeof calendarDecodeError>>
 
-/** How occurrences are placed and coloured. */
 export interface OccurrenceContext {
   readonly timezone: IanaTimezone
   readonly palette: CalendarPalette
 }
 
-/**
- * Map expanded Google Calendar events to occurrences sorted by start, placing all-day events in the frame timezone
- * and colouring each as Google Calendar does. Cancelled instances are dropped; an event without a usable start and
- * end fails the whole response.
- */
 export const toOccurrences: {
   (context: OccurrenceContext): (events: ReadonlyArray<Event>) => OccurrencesEffect
   (events: ReadonlyArray<Event>, context: OccurrenceContext): OccurrencesEffect

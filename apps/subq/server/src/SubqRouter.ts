@@ -25,7 +25,6 @@ export const SubqRouter = Effect.gen(function* () {
       return HttpServerResponse.jsonUnsafe({ status: 'ok' })
     }
     const isRpcPath = path === '/api' || Str.startsWith('/api/')(path)
-    // RPC middleware sends typed denials to clients, including after a WebSocket upgrade.
     if (
       isRpcPath &&
       (Str.toLowerCase(request.headers['upgrade'] ?? '') === 'websocket' ||

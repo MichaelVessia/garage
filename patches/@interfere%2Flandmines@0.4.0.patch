@@ -1,0 +1,10 @@
+diff --git a/dist/plugin.mjs b/dist/plugin.mjs
+index 4ec70cca922d4880be3a9e4351f76c2aa84cc714..f8d53884f70e3ee7076d374ca8a633ee7e9e7229 100644
+--- a/dist/plugin.mjs
++++ b/dist/plugin.mjs
+@@ -1294,3 +1294,5 @@ const noColdStartInTest = defineRule({
+ });
+ // src/rules/no-comments.ts
+ const directives = [
++	/^@effect-diagnostics(?:-next-line)?\s+\S/u,
++	/^ast-grep-ignore:\s*\S/u,

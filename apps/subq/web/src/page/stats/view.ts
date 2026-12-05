@@ -20,12 +20,6 @@ import { viewGoalCardContent } from './goal-view.ts'
 import { ChangedCustomEnd, ChangedCustomStart, ClickedStatsPreset, CommittedCustomRange } from './model.ts'
 import type { StatsMessage, StatsPage, StatsPreset, StatsRange } from './model.ts'
 
-// ============================================
-// Views
-// ============================================
-
-// Ended schedules display their final included local day, while chart
-// geometry uses the following local-day boundary as an exclusive end.
 const finiteScheduleDays = (schedule: Schedule): Option.Option<number> => {
   if (schedule.isActive) {
     return Option.none()

@@ -1,7 +1,6 @@
 import * as Arr from 'effect/Array'
 import * as Str from 'effect/String'
 
-/** A construct Android System WebView 106 cannot run, found in a built file. */
 export interface CompatFinding {
   readonly file: string
   readonly feature: string
@@ -12,7 +11,6 @@ interface Rule {
   readonly pattern: RegExp
 }
 
-// Chromium 107+ JavaScript APIs that esbuild's chrome106 target does not lower or polyfill.
 const JS_RULES: ReadonlyArray<Rule> = [
   { feature: 'Array.prototype.toSorted (Chrome 110)', pattern: /\.toSorted\(/u },
   { feature: 'Array.prototype.toReversed (Chrome 110)', pattern: /\.toReversed\(/u },
@@ -23,7 +21,6 @@ const JS_RULES: ReadonlyArray<Rule> = [
   { feature: 'String.prototype.isWellFormed (Chrome 111)', pattern: /\.(?:is|to)WellFormed\(/u },
 ]
 
-// CSS the frame's WebView rejects; see apps/frame/README.md.
 const CSS_RULES: ReadonlyArray<Rule> = [
   { feature: 'oklch()', pattern: /oklch\(/u },
   { feature: 'color-mix()', pattern: /color-mix\(/u },
@@ -33,7 +30,6 @@ const CSS_RULES: ReadonlyArray<Rule> = [
   { feature: 'CSS nesting', pattern: /\{[^{}]*&[^{}]*\{/u },
 ]
 
-/** Report every unsupported construct in one built file's text. */
 export const findIncompatibilities = ({
   file,
   text,

@@ -122,7 +122,6 @@ const countBy = <Key>(
   return Arr.sort(counts, byCountAndKey)
 }
 
-// Grouped ties follow the legacy SQLite query order. Null sites sort last.
 const siteOrder: Order.Order<InjectionEntry['site']> = (left, right) => {
   if (left === right) {
     return 0

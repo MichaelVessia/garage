@@ -19,38 +19,42 @@ it('derives stable workshop callsigns that the server accepts', () => {
 it.effect('posts active home factories, throttles periodic saves and syncs changes on demand', () =>
   Effect.gen(function* () {
     const current = { revision: 0, visiting: false, milestoneIndex: 0, ascensions: 0 }
-    const post = vi.fn(() => Promise.resolve())
+    const posts: Array<number> = []
+    const post = () => {
+      posts.push(current.revision)
+      return Promise.resolve()
+    }
     const sync = leaderboardSync({ state: () => current, post })
     vi.useFakeTimers()
     try {
       yield* Effect.promise(() => sync())
-      assert.lengthOf(post.mock.calls, 0)
+      assert.lengthOf(posts, 0)
       current.milestoneIndex = 1
       yield* Effect.promise(() => sync(true))
-      assert.lengthOf(post.mock.calls, 0)
+      assert.lengthOf(posts, 0)
       current.milestoneIndex = 2
       yield* Effect.promise(() => sync(true))
-      assert.lengthOf(post.mock.calls, 1)
+      assert.lengthOf(posts, 1)
       current.revision++
       yield* Effect.promise(() => sync(true))
-      assert.lengthOf(post.mock.calls, 1)
+      assert.lengthOf(posts, 1)
       vi.advanceTimersByTime(30_000)
       yield* Effect.promise(() => sync(true))
-      assert.lengthOf(post.mock.calls, 2)
+      assert.lengthOf(posts, 2)
       current.visiting = true
       current.revision++
       yield* Effect.promise(() => sync())
-      assert.lengthOf(post.mock.calls, 2)
+      assert.lengthOf(posts, 2)
       current.visiting = false
       current.milestoneIndex++
       yield* Effect.promise(() => sync())
       yield* Effect.promise(() => sync())
-      assert.lengthOf(post.mock.calls, 3)
+      assert.lengthOf(posts, 3)
       current.milestoneIndex = 0
       current.ascensions++
       current.revision++
       yield* Effect.promise(() => sync())
-      assert.lengthOf(post.mock.calls, 4)
+      assert.lengthOf(posts, 4)
     } finally {
       vi.useRealTimers()
     }

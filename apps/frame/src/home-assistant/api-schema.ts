@@ -1,7 +1,5 @@
 import * as Schema from 'effect/Schema'
 
-// Home Assistant REST payloads. Keys follow the upstream wire format.
-
 export const WeatherStateResponse = Schema.Struct({
   state: Schema.String,
   attributes: Schema.Struct({
@@ -44,7 +42,6 @@ export const TodoItemsServiceResponse = Schema.Struct({
 
 export type TodoItemsServiceResponse = typeof TodoItemsServiceResponse.Type
 
-// GET /api/states/<entity_id> for a media player, switch, or button.
 export const EntityStateResponse = Schema.Struct({
   entity_id: Schema.String,
   state: Schema.String,

@@ -42,7 +42,6 @@ const mediaButton = (
     [icon(h, name)]
   )
 
-// A native select: Android shows its own picker, which suits a touch screen.
 const viewSourceSelect = (h: H, label: string, placeholder: string, player: MediaPlayer, isDisabled: boolean) =>
   h.select(
     [
@@ -50,7 +49,6 @@ const viewSourceSelect = (h: H, label: string, placeholder: string, player: Medi
       h.AriaLabel(label),
       h.Disabled(isDisabled),
       h.OnChange((source) =>
-        // The placeholder option has no source to select.
         source === ''
           ? Message.Interacted()
           : Message.ClickedMediaAction({
@@ -270,7 +268,6 @@ const isZonesCard = (card: MediaCard): boolean =>
     Match.orElse(() => false)
   )
 
-// Device tiles pair up two per row; the last tile of an odd run spans the row so no cell is left empty.
 const viewMediaCards = (h: H, cards: ReadonlyArray<MediaCard>) =>
   Arr.map(cards, (card, index) =>
     Match.valueTags(card, {

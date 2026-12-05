@@ -35,7 +35,7 @@ it('keeps the complete Fallow configuration narrow and reviewable', () => {
     ],
     dynamicallyLoaded: ['tools/oxlint/anti-slop/effect/index.ts'],
     rules: { 'boundary-violation': 'error', 'policy-violation': 'error' },
-    ignoreDependencies: ['@enfect/oxlint', '@oxlint/plugins', 'oxlint-plugin-effect'],
+    ignoreDependencies: ['@enfect/oxlint', '@interfere/landmines', '@oxlint/plugins', 'oxlint-plugin-effect'],
     ignoreExports: [
       { file: '**/*.config.{js,mjs,ts}', exports: ['default'] },
       { file: 'apps/beltworks/alchemy.run.ts', exports: ['default'] },

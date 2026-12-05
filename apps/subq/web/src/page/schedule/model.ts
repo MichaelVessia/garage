@@ -6,10 +6,6 @@ import type * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
 import * as UiSchema from 'effect/ui/UiSchema'
 
-// ============================================
-// Model
-// ============================================
-
 export const SchedulePhaseForm = Schema.Struct({
   id: Schema.NullOr(SchedulePhaseId),
   order: Schema.Int,
@@ -46,10 +42,6 @@ export const initialScheduleModel: ScheduleModel = {
   form: null,
   pendingDeleteId: null,
 }
-
-// ============================================
-// Messages
-// ============================================
 
 export const ScheduleMessage = UiSchema.TaggedEnum({
   CompletedOpenScheduleForm: {

@@ -5,7 +5,6 @@ export const signPosition = { x: -5.8, z: 5.55 }
 export const estateColumn = 1
 export const estateIndex = -2
 
-// The first six homes keep their positions. The seventh faces the HOA.
 const oppositeHome = 6
 const pairedIndex = (index: number) => (index > oppositeHome ? index - 1 : index)
 export function lotColumn(index: number) {

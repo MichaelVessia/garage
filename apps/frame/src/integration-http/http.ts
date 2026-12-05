@@ -8,11 +8,6 @@ import * as Str from 'effect/String'
 
 import type { ErrorFailure } from './errors.js'
 
-// Shared HTTP-adapter pipeline for retained integration packages: build a URL
-// from a base plus optional fixed path/query values, apply integration-owned
-// authentication, execute, map failures to the caller's error type, and decode
-// JSON through the caller's schema.
-
 type QueryParams = ReadonlyArray<readonly [string, string | number | boolean]>
 
 export interface JsonClientErrors<E> {

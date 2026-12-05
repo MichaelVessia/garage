@@ -20,7 +20,6 @@ export const eventTime: {
   isAllDay(event) ? 'All day' : formatTime(event.start, timezone)
 )
 
-// The first timed event that has not ended yet: the one the kitchen needs to see.
 export const nextTimed: {
   (now: DateTime.DateTime): (events: ReadonlyArray<CalendarEvent>) => Option.Option<CalendarEvent>
   (events: ReadonlyArray<CalendarEvent>, now: DateTime.DateTime): Option.Option<CalendarEvent>
@@ -28,7 +27,6 @@ export const nextTimed: {
   Arr.findFirst(events, (event): boolean => isTimed(event) && !hasEnded(event, now))
 )
 
-// "Now", "in 18 min", "in 1 h 18 min", "in 18 h", "in 3 days".
 export const untilLabel: {
   (now: DateTime.DateTime): (event: CalendarEvent) => string
   (event: CalendarEvent, now: DateTime.DateTime): string
@@ -52,7 +50,6 @@ export const untilLabel: {
   return hours < 48 ? `in ${hours} h` : `in ${Math.round(hours / 24)} days`
 })
 
-// Each digit sits in a fixed-width box, so the clock does not shift as the minutes change.
 export const viewClockDigits: {
   (time: string): (h: H) => ReadonlyArray<Html>
   (h: H, time: string): ReadonlyArray<Html>
@@ -76,7 +73,6 @@ const WHITE = '#ffffff'
 
 const INK = '#14171c'
 
-// WCAG 2 relative luminance of a `#rrggbb` colour.
 const luminance = (color: string): number => {
   const channel = (offset: number): number => {
     const value = Number.parseInt(Str.slice(offset, offset + 2)(color), 16) / 255
@@ -90,13 +86,10 @@ const luminance = (color: string): number => {
 const contrast = (a: string, b: string): number =>
   (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05)
 
-/** White or Ink, whichever reads better on a Google event colour. */
 const inkOn = (color: EventColor): string => (contrast(color, WHITE) >= contrast(color, INK) ? WHITE : INK)
 
-/** The class that marks an event Google Calendar shows in a colour. */
 export const colorClass = (event: CalendarEvent): string | false => event.color !== null && 'is-coloured'
 
-/** Paints an element in its event's Google Calendar colour; uncoloured events stay neutral. */
 export const colorAttributes: {
   (event: CalendarEvent): (h: H) => ReadonlyArray<ReturnType<H['Style']>>
   (h: H, event: CalendarEvent): ReadonlyArray<ReturnType<H['Style']>>
@@ -111,7 +104,6 @@ interface Sheet {
   readonly actions: ReadonlyArray<Html>
 }
 
-/** A sheet over the screen with more about one thing; tapping outside it or Close dismisses it. */
 export const viewSheet: {
   (sheet: Sheet): (h: H) => Html
   (h: H, sheet: Sheet): Html

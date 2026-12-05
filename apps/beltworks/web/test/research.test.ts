@@ -5,6 +5,7 @@ import { vi } from 'vitest'
 
 import layout from '../index.html?raw'
 import { element, hud } from '../src/hud.ts'
+import { browser } from './browser.ts'
 
 const key = (target: EventTarget, value: string) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true }))
@@ -56,8 +57,7 @@ it('unlocks the desktop Workshop, toggles its header, and buys the selected trac
   element('quick-upgrade').click()
   assert.isFalse(element('upgrade-panel').hidden)
 
-  window.innerWidth = 390
-  window.dispatchEvent(new Event('resize'))
+  browser.setViewport({ width: 390 })
   assert.isFalse(dialog.hasAttribute('open'))
   element('open-workshop').click()
   assert.isTrue(dialog.hasAttribute('open'))

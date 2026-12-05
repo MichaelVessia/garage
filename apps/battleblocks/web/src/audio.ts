@@ -174,7 +174,7 @@ function save(key: string, enabled: boolean) {
   try {
     localStorage.setItem(key, enabled ? '1' : '0')
   } catch {
-    // The current session still uses the selected setting.
+    return
   }
 }
 
@@ -249,7 +249,7 @@ export function createAudio() {
         void ctx.resume().then(sync, sync)
       }
     } catch {
-      // Audio is optional on devices without an available output context.
+      return
     }
   }
   if (typeof document !== 'undefined') {

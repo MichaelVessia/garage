@@ -38,7 +38,6 @@ export type LeafLanding =
   | { kind: 'estate'; cell: number }
   | { kind: 'cleared' }
 
-// Crossing a side fence enters the next home. Crossing the front curb enters the facing home.
 export function leafLanding({
   source,
   cell,

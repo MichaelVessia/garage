@@ -137,7 +137,6 @@ export const galleryCache = Effect.fnUntraced(function* <A>(
   ttl: Duration.Input
 ) {
   const lastGood = yield* Ref.make(Option.none<A>())
-  // Each feed constructs this cache in its service layer.
   // oxlint-disable-next-line effect/noPerCallCacheConstruction -- Feed layers call this constructor once.
   const cache = yield* Cache.makeWith(
     (_key: 'feed') => download.pipe(Effect.tap((value) => Ref.set(lastGood, Option.some(value)))),

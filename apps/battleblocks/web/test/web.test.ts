@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { assert, it } from '@effect/vitest'
 import { createMatch, DuelCommand, DuelPhase, projectView } from '@garage/battleblocks-domain'
 import type { DuelState, Seat, CardValue } from '@garage/battleblocks-domain'
@@ -35,6 +36,7 @@ import {
   formatStreak,
 } from '../src/profile.ts'
 import { createDuelSession } from '../src/session.ts'
+import { browser, interceptRequests } from './browser.ts'
 
 const base = createMatch(123)
 function options(state: Partial<DuelState>, seat: Seat, card?: CardValue) {
@@ -423,6 +425,25 @@ it('shows streaks of two games or more', () => {
   assert.deepEqual(Arr.map([-3, -1, 0, 1, 2], formatStreak), ['3L', '—', '—', '—', '2W'])
 })
 
+function profileEndpoint(responses: Array<Response>) {
+  const requests: Array<{ path: string; authorization: Option.Option<string>; body: string }> = []
+  interceptRequests(({ request, window }) =>
+    request.text().then((body) => {
+      requests.push({
+        path: new URL(request.url).pathname,
+        authorization: Option.fromNullishOr(request.headers.get('Authorization')),
+        body,
+      })
+      const response = responses.shift()
+      if (response === undefined) {
+        throw new Error('Unexpected profile request')
+      }
+      return response.text().then((text) => new window.Response(text || null, { status: response.status }))
+    })
+  )
+  return requests
+}
+
 const savedProfile = {
   playerId: 'guest',
   callsign: 'Ember',
@@ -434,52 +455,55 @@ const savedProfile = {
 }
 const savedSession = { token: 'existing', profile: savedProfile }
 it('removes a used link and keeps the saved profile after authentication', () => {
-  const replaceState = vi.fn()
-  const windowFetch = vi
-    .fn()
-    .mockResolvedValueOnce(new Response(null, { status: 410 }))
-    .mockResolvedValueOnce(Response.json({ profile: savedProfile }))
-  vi.stubGlobal('location', new URL('https://arena.test/?link=AB12CD&room=ROOM12'))
-  vi.stubGlobal('history', { replaceState })
-  vi.stubGlobal('window', { fetch: windowFetch })
-  vi.stubGlobal('localStorage', {
-    getItem: () => Option.getOrThrow(S.encodeOption(S.fromJsonString(DeviceSession))(savedSession)),
-    setItem: vi.fn(),
-  })
+  browser.setURL('https://arena.test/?link=AB12CD&room=ROOM12')
+  localStorage.setItem(
+    'battleblocks.session.v1',
+    Option.getOrThrow(S.encodeOption(S.fromJsonString(DeviceSession))(savedSession))
+  )
+  const requests = profileEndpoint([new Response(null, { status: 410 }), Response.json({ profile: savedProfile })])
   const profiles = createProfileStore()
   return profiles
     .init()
     .then((result) => {
-      assert.equal(replaceState.mock.calls[0]?.[2].href, 'https://arena.test/?room=ROOM12')
-      assert.equal(windowFetch.mock.calls[0]?.[0], '/api/profile/claim')
-      assert.equal(new Headers(windowFetch.mock.calls[1]?.[1].headers).get('Authorization'), 'Bearer existing')
+      assert.equal(location.href, 'https://arena.test/?room=ROOM12')
+      assert.equal(requests[0]?.path, '/api/profile/claim')
+      assert.deepEqual(requests[1]?.authorization, Option.some('Bearer existing'))
       assert.equal(result.notice, 'Device link code expired or already used.')
       assert.deepEqual(profiles.current(), Option.some(savedSession))
     })
-    .finally(() => vi.unstubAllGlobals())
+    .finally(() => {
+      interceptRequests()
+      localStorage.clear()
+    })
 })
 it('replaces a rejected session with a registered guest', () => {
-  const windowFetch = vi
-    .fn()
-    .mockResolvedValueOnce(new Response(null, { status: 401 }))
-    .mockResolvedValueOnce(Response.json({ ...savedSession, token: 'fresh' }))
-  const setItem = vi.fn()
-  vi.stubGlobal('location', new URL('https://arena.test/'))
-  vi.stubGlobal('window', { fetch: windowFetch })
-  vi.stubGlobal('localStorage', {
-    getItem: () => Option.getOrThrow(S.encodeOption(S.fromJsonString(DeviceSession))(savedSession)),
-    setItem,
-  })
+  browser.setURL('https://arena.test/')
+  localStorage.setItem(
+    'battleblocks.session.v1',
+    Option.getOrThrow(S.encodeOption(S.fromJsonString(DeviceSession))(savedSession))
+  )
+  const requests = profileEndpoint([
+    new Response(null, { status: 401 }),
+    Response.json({ ...savedSession, token: 'fresh' }),
+  ])
   const profiles = createProfileStore()
   return profiles
     .init()
     .then(() => {
-      assert.equal(windowFetch.mock.calls[1]?.[0], '/api/profile/register')
-      assert.equal(windowFetch.mock.calls[1]?.[1].body, '{}')
+      assert.equal(requests[1]?.path, '/api/profile/register')
+      assert.equal(requests[1]?.body, '{}')
       assert.equal(Option.getOrUndefined(profiles.current())?.token, 'fresh')
-      assert.equal(setItem.mock.calls[0]?.[0], 'battleblocks.session.v1')
+      assert.deepEqual(
+        Option.getOrThrow(
+          S.decodeUnknownOption(S.fromJsonString(DeviceSession))(localStorage.getItem('battleblocks.session.v1'))
+        ),
+        { ...savedSession, token: 'fresh' }
+      )
     })
-    .finally(() => vi.unstubAllGlobals())
+    .finally(() => {
+      interceptRequests()
+      localStorage.clear()
+    })
 })
 it('cancels a queue and connects a matched player with the room token', () => {
   const sockets: Array<TestSocket> = []
@@ -495,10 +519,8 @@ it('cancels a queue and connects a matched player with the room token', () => {
       sockets.push(this)
     }
   }
-  const setItem = vi.fn()
-  vi.stubGlobal('location', new URL('https://arena.test/'))
-  vi.stubGlobal('history', { replaceState: vi.fn() })
-  vi.stubGlobal('localStorage', { setItem })
+  browser.setURL('https://arena.test/')
+  // oxlint-disable-next-line landmines/no-test-doubles -- Deliver a late WebSocket event after cancellation without a live server.
   vi.stubGlobal('WebSocket', TestSocket)
   try {
     const session = createDuelSession({ show: vi.fn(), notice: vi.fn(), autoRound: () => false })
@@ -524,8 +546,9 @@ it('cancels a queue and connects a matched player with the room token', () => {
     sockets[1]?.onmessage?.({ data: msg })
     assert.equal(callbacks.onMatched.mock.calls.length, 1)
     assert.equal(sockets[2]?.url.href, 'wss://arena.test/api/rooms/ROOM12/ws?token=seat-token')
-    assert.deepEqual(setItem.mock.calls, [['battleblocks.seat.ROOM12', 'seat-token']])
+    assert.equal(localStorage.getItem('battleblocks.seat.ROOM12'), 'seat-token')
   } finally {
     vi.unstubAllGlobals()
+    localStorage.clear()
   }
 })

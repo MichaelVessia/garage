@@ -4,7 +4,6 @@ import * as Option from 'effect/Option'
 import { DoseMg } from './Values.ts'
 import type { MedicationCompound } from './Values.ts'
 
-/** Suggested dose values for one supported medication compound. */
 export interface MedicationVocabularyEntry {
   readonly compound: MedicationCompound
   readonly suggestedDoseMg: ReadonlyArray<DoseMg>
@@ -33,11 +32,9 @@ const MedicationVocabularyEntries: ReadonlyArray<MedicationVocabularyEntry> = [
   },
 ]
 
-/** List every compound accepted by the live medication model. */
 export const listMedicationCompounds = (): ReadonlyArray<MedicationCompound> =>
   Arr.map(MedicationVocabularyEntries, (entry) => entry.compound)
 
-/** Return the numeric milligram suggestions for a supported compound. */
 export const suggestedDoseMgForCompound = (compound: MedicationCompound): ReadonlyArray<DoseMg> => {
   const entry = Arr.findFirst(MedicationVocabularyEntries, (candidate) => candidate.compound === compound)
 
@@ -47,13 +44,8 @@ export const suggestedDoseMgForCompound = (compound: MedicationCompound): Readon
   })
 }
 
-/** List the default injection-site rotation values. */
 export const listDefaultInjectionSites = (): ReadonlyArray<string> => Arr.map(SITE_ROTATION, (site) => site)
 
-/**
- * Standard injection site rotation order.
- * Used to suggest the next injection site based on the last one used.
- */
 export const SITE_ROTATION = [
   'Left abdomen',
   'Right abdomen',
@@ -68,10 +60,6 @@ export type InjectionSiteRotation = (typeof SITE_ROTATION)[number]
 const isValidSite = (site: string): site is InjectionSiteRotation =>
   Arr.some(SITE_ROTATION, (rotationSite) => rotationSite === site)
 
-/**
- * Get the next suggested injection site based on the last site used.
- * Rotates through sites in order to help distribute injection locations.
- */
 export const getNextSite = (lastSite: Option.Option<string>): InjectionSiteRotation => {
   const [defaultSite] = SITE_ROTATION
 

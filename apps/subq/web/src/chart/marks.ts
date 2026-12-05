@@ -10,8 +10,6 @@ import type { ChartFrame, Pill, Segment, WeightPointColored } from './layout.ts'
 import { ClearedChartTooltip, ClickedChartPill, HoveredChartTooltip } from './state.ts'
 import type { ChartMessage, ChartState } from './state.ts'
 
-// Data marks drawn over the background layers: weight lines, trend, dots, dose pills, and the tooltip.
-
 interface MarkOptions<Message> {
   readonly h: Html.H<Message | ChartMessage>
   readonly frame: ChartFrame

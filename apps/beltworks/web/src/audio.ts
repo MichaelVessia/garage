@@ -1,7 +1,12 @@
+import * as Effect from 'effect/Effect'
+import * as Layer from 'effect/Layer'
+import * as ManagedRuntime from 'effect/ManagedRuntime'
 import * as Option from 'effect/Option'
 
 import { element } from './hud.ts'
 import { control } from './hud.ts'
+const browserRuntime = ManagedRuntime.make(Layer.empty)
+
 export function createAudio() {
   let audio = Option.none<AudioContext>()
   let sound = true
@@ -12,7 +17,9 @@ export function createAudio() {
     const context = Option.getOrElse(audio, () => new AudioContext())
     audio = Option.some(context)
     if (context.state !== 'running') {
-      void context.resume().catch(() => {})
+      void context
+        .resume()
+        .catch((error: unknown) => browserRuntime.runPromise(Effect.logDebug('Could not resume workshop audio', error)))
     }
   }
   window.addEventListener('pointerdown', activateAudio, true)
@@ -33,7 +40,9 @@ export function createAudio() {
     if (sound) {
       activateAudio()
     } else if (Option.isSome(audio)) {
-      void audio.value.close().catch(() => {})
+      void audio.value
+        .close()
+        .catch((error: unknown) => browserRuntime.runPromise(Effect.logDebug('Could not close workshop audio', error)))
       audio = Option.none()
     }
     updateSoundControl()

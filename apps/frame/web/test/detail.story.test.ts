@@ -19,7 +19,6 @@ import { view } from '../src/view.js'
 
 const at = (iso: string) => DateTime.makeUnsafe(iso)
 
-// Monday 2026-11-02, 10:00 in New York.
 const initial = init({ now: at('2026-11-02T15:00:00Z'), bootVersion: Option.none() }).model
 
 const ready: Model = {
@@ -139,7 +138,6 @@ describe('detail sheets', () => {
         expect(html).toContain('71%')
         expect(html).toContain('NW 9 mph')
         expect(html).toContain('Next hours')
-        // The hour already over is left out; the one in progress and later ones stay.
         expect(html).not.toContain('"9 AM"')
         expect(html).toContain('11 AM')
         expect(html).toContain('60%')

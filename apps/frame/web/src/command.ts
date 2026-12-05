@@ -23,20 +23,16 @@ import type { UpstreamUnavailable } from '#shared'
 import { Api } from './api.js'
 import { Message } from './message.js'
 
-/** Services the frame's commands need. */
 export type CommandServices = Api | HttpClient.HttpClient
 
-/** Commands the frame runs. */
 export type Commands = ReadonlyArray<Command.Command<Message, never, CommandServices>>
 
-// Days of events the Today screen and ambient clock keep loaded.
 const UPCOMING_DAYS = 3
 
 const SETTINGS_RETRY = Duration.seconds(5)
 
 const Health = Schema.Struct({ version: Schema.String })
 
-// An upstream failure means the frame server answered; a client error means it could not be reached.
 const recoverWith =
   <B>(toFailure: (isServerReachable: boolean) => B) =>
   <A, R>(
@@ -64,7 +60,6 @@ export const FetchSettings = Command.define('FetchSettings', {
   ),
 })
 
-// Without settings the frame shows only its start screen, so retry steadily until the server answers.
 export const RetrySettings = Command.define('RetrySettings', {
   messages: [Message.SucceededFetchSettings, Message.FailedFetchSettings],
   execute: Effect.sleep(SETTINGS_RETRY).pipe(
@@ -189,7 +184,6 @@ export const CompleteLogbookTask = Command.define('CompleteLogbookTask', {
   execute: ({ task, retryCommandId }) =>
     Effect.gen(function* () {
       const api = yield* Api
-      // getRandomValues also works on the kiosk's plain HTTP origin.
       const commandId = Option.getOrElse(retryCommandId, () =>
         globalThis.crypto.getRandomValues(new Uint32Array(4)).join('-')
       )

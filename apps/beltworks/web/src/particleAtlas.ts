@@ -3,7 +3,6 @@ import * as Rec from 'effect/Record'
 import { Rectangle, RenderTexture, Texture } from 'pixi.js'
 import type { Container, Renderer, ParticleContainer } from 'pixi.js'
 
-// Particles share one texture source. Keep idle values until another value needs their cells.
 export function particleAtlas({
   renderer,
   layer,

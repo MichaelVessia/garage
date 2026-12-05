@@ -19,7 +19,6 @@ export function combinerPorts({ cell, facing }: { cell: Cell; facing: Direction 
   }
 }
 
-// The starter veins flank the Hub. Route each extractor south, then turn toward the Adder.
 function inputRibbon(source: Cell, port: Cell) {
   const cells = [source]
   for (let gy = source.gy + 1; gy <= port.gy; gy++) {

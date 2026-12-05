@@ -66,11 +66,9 @@ export interface World {
   setBlock(view: View): void
   setPeers(peers: ReadonlyArray<WorldPeer>): void
   setTool(tool: EquippedTool): void
-  /** Return true when the follow camera is selected. */
   toggleCamera(): boolean
   setBlowerTargeted(targeted: boolean): void
   setWorkingEnabled(enabled: boolean): void
-  /** Return to the sidewalk outside this address. */
   blowLeaves(source: number, cell: number, destination: number, landing: number, amount: number): void
   visitEstate(): void
   visit(lot: number): void
@@ -82,7 +80,6 @@ function localPosition(x: number, z: number) {
   const origin = lotOrigin(index)
   return { index, x: (x - origin.x) * origin.side, z: (z - origin.z) * origin.side }
 }
-/** Row zero is nearest the house. Each lawn uses its own axes. */
 export function groundCell(point: Pick<Pose, 'x' | 'z'>) {
   const { index, x, z } = localPosition(point.x, point.z)
   const col = Math.floor((x / turfSize + 0.5) * 8)

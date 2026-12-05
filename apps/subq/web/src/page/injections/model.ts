@@ -4,10 +4,6 @@ import type { Schedule } from '@garage/subq-domain/Journal/JournalRecords'
 import * as Schema from 'effect/Schema'
 import * as UiSchema from 'effect/ui/UiSchema'
 
-// ============================================
-// Model
-// ============================================
-
 export const InjectionForm = Schema.Struct({
   editingId: Schema.NullOr(InjectionId),
   datetime: Schema.String,
@@ -43,10 +39,6 @@ export const initialInjectionsModel: InjectionsModel = {
   sortColumn: 'datetime',
   sortDesc: true,
 }
-
-// ============================================
-// Messages
-// ============================================
 
 export const InjectionsMessage = UiSchema.TaggedEnum({
   CompletedOpenInjectionForm: {

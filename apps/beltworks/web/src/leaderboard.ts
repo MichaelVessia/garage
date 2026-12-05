@@ -52,7 +52,7 @@ function readProfile(playerId: string): Profile {
       localStorage.setItem(callsignKey, fallback)
     }
   } catch {
-    // Keep the profile in memory when storage is unavailable.
+    return profile
   }
   return profile
 }
@@ -235,7 +235,7 @@ export function setupLeaderboard({
     empty.textContent = 'Loading scores…'
     render()
     void sync()
-      .catch(() => {})
+      .catch((error: unknown) => client.runPromise(Effect.logDebug('Leaderboard sync failed', error)))
       .then(refresh)
   }
   element('leaderboard-close').onclick = () => dialog.close()
@@ -264,8 +264,8 @@ export function setupLeaderboard({
     try {
       localStorage.setItem(callsignKey, callsign)
       localStorage.setItem(shareKey, String(profile.shareFactory))
-    } catch {
-      // Keep the settings for this session when storage is unavailable.
+    } catch (error) {
+      void client.runPromise(Effect.logDebug('Could not store leaderboard settings', error))
     }
     status.textContent = 'Saving…'
     void sync()
@@ -288,7 +288,9 @@ export function setupLeaderboard({
       if (dialog.open) {
         updateControls()
       }
-      void sync(periodic).catch(() => {})
+      void sync(periodic).catch((error: unknown) =>
+        client.runPromise(Effect.logDebug('Leaderboard sync failed', error))
+      )
     },
   }
 }

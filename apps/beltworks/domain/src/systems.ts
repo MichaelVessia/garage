@@ -438,7 +438,6 @@ type Layout = {
   combiners: Array<MachineEntity>
   beacons: Array<MachineEntity>
 }
-// A query returns a new member list after a structural change. Edits also replace the saved building index.
 const layouts = new WeakMap<ReadonlyArray<MachineEntity>, Layout>()
 function layout(structuresQuery: TransportContext['queries']['structures'], buildings: Layout['buildings']) {
   const members = structuresQuery.each()
@@ -872,7 +871,6 @@ export const transport = System('Beltworks/AdvanceBelts', production, (ctx) => {
     grid,
     Math.max(1, Math.ceil(TILE_PROGRESS_MAX / beltRate(p.upgrades.beltSpeed)))
   )
-  // Free the downstream cell first. Each item gets one turn, including in a cycle.
   const advance = (e: (typeof cargo)[number], k: number) => {
     if (visited[k] === 1) {
       return

@@ -15,7 +15,6 @@ export const addDays: {
   (date: IsoDate, days: number): IsoDate
 } = Function.dual(2, (date: IsoDate, days: number): IsoDate => isoDateFromUtc(shiftDays(date, days)))
 
-// A seasonal date in a short month falls on the last day of that month.
 const seasonalDateAfter = (after: IsoDate, month: number, day: number): DateTime.Utc => {
   const reference = DateTime.makeUnsafe(after)
   const { year } = DateTime.toPartsUtc(reference)
@@ -35,7 +34,6 @@ export const nextSeasonalDate: {
   isoDateFromUtc(seasonalDateAfter(after, month, day))
 )
 
-// Dates outside the four-digit calendar have no representable due threshold.
 const dateDue = (date: DateTime.Utc): DueThresholds => {
   if (!Number.isFinite(DateTime.toEpochMillis(date))) {
     return {}

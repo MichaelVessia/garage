@@ -14,7 +14,6 @@ const iron = 0x35_46_40,
   gold = 0xf0_b9_59
 function tire(parent: Container3D, x: number, z: number, r: number) {
   solid(parent, rubber, x, r, z, r * 2, 0.2, r * 2, 'round').rotation.z = Math.PI / 2
-  // Cylinder height lies along local Y.
   const hub = solid(parent, steel, x + Math.sign(x) * 0.07, r, z, r * 0.86, 0.13, r * 0.86, 'round')
   hub.rotation.z = Math.PI / 2
 }

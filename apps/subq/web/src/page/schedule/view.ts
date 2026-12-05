@@ -21,10 +21,6 @@ import {
 } from './model.ts'
 import type { ScheduleMessage, SchedulePage } from './model.ts'
 
-// ============================================
-// View
-// ============================================
-
 const dueTextFor = (daysUntilDue: number): string => {
   if (daysUntilDue === 0) {
     return 'Due today'

@@ -16,7 +16,6 @@ function combine(op: CombinerOp, a: number, b: number): number {
 }
 const signs = { add: '+', sub: '−', mul: '×', div: '÷' } as const
 
-/** Search by number of combiners, so the first solution has the fewest machines. */
 export const suggestRecipe: {
   (target: number, availableVeins: ReadonlyArray<number>, unlockedOps: ReadonlyArray<CombinerOp>): ReadonlyArray<string>
   (
@@ -36,7 +35,6 @@ export const suggestRecipe: {
     return ['Extract ' + target + ' directly']
   }
   const layers = [leaves]
-  // Keep hints small enough to read in the mission card.
   const limit = Math.min(2048, 2 * Math.max(target, ...availableVeins))
   for (let cost = 1; cost <= 10; cost++) {
     const next = new Array<readonly [number, string]>()

@@ -21,7 +21,6 @@ function positionQuad(node: Machine, { geometry, index, c, s }: Quad) {
   }
 }
 
-// All belts of a given shape use the same atlas frame. Their vertices stay on the GPU between edits.
 export function beltMeshes() {
   const layer = new Container<Mesh<MeshGeometry>>()
   type Batch = { mesh: Mesh<MeshGeometry>; frames: Array<Texture> }

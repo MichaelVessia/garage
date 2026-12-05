@@ -1,7 +1,5 @@
 import { defineConfig } from 'vite'
 
-// The frame runs Android System WebView 106. JS stays within Chromium 106. CSS targets chrome61 on
-// purpose: that WebView rejects 4- and 8-digit hex colours, which newer targets let the minifier emit.
 export default defineConfig({
   build: {
     target: 'chrome106',

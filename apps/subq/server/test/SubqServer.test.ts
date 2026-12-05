@@ -167,7 +167,7 @@ it.effect('returns a typed session denial for browser RPC commands', () =>
   }).pipe(Effect.provide(server))
 )
 
-// The HTTP read waits for the live projection worker after the write.
+// SAFETY: The HTTP read waits for the live projection worker after the write.
 // ast-grep-ignore: no-it-live
 it.live('serves OpenAPI and reads a committed HTTP command at its receipt version', () =>
   Effect.gen(function* () {
@@ -186,7 +186,7 @@ it.live('serves OpenAPI and reads a committed HTTP command at its receipt versio
   }).pipe(Effect.provide(server))
 )
 
-// The MCP read waits for the live projection worker after the write.
+// SAFETY: The MCP read waits for the live projection worker after the write.
 // ast-grep-ignore: no-it-live
 it.live('discovers, lists, and calls Subq MCP tools without exposing journal import', () =>
   Effect.gen(function* () {
@@ -359,13 +359,13 @@ const verifyJournalWorkflow = (transport: 'HTTP' | 'MCP') =>
     }).pipe(Effect.provide(layer))
   })
 
-// The JWT and projection worker both use the live clock.
+// SAFETY: The JWT and projection worker both use the live clock.
 // ast-grep-ignore: no-it-live
 it.live('authenticates a signed Access JWT and completes a journal workflow over HTTP', () =>
   verifyJournalWorkflow('HTTP')
 )
 
-// The JWT and projection worker both use the live clock.
+// SAFETY: The JWT and projection worker both use the live clock.
 // ast-grep-ignore: no-it-live
 it.live('authenticates a signed Access JWT and completes a journal workflow over MCP', () =>
   verifyJournalWorkflow('MCP')

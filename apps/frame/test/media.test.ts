@@ -18,10 +18,8 @@ import {
 import type { MediaConfig, MediaPlayerConfig } from '../src/home-assistant/media.js'
 import { duplicatePresetJson, preset, presetJson, presetScript } from './fixtures/music-presets.js'
 
-// TURN_ON + TURN_OFF + VOLUME_SET + VOLUME_STEP + VOLUME_MUTE + SELECT_SOURCE + PLAY_MEDIA + SOUND_MODE
 const RECEIVER_FEATURES = 69_516
 
-// PAUSE + PLAY + PREVIOUS + NEXT + VOLUME_SET + SELECT_SOURCE
 const MUSIC_FEATURES = 18_485
 
 const slotsOf = (raw: string) => Result.getOrThrow(parseMediaSlots(raw))

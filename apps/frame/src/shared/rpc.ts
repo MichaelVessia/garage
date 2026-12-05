@@ -17,7 +17,6 @@ import {
   Weather,
 } from './model.js'
 
-/** The frame's server contract, shared by the Bun server and the browser. */
 export const FrameRpcs = RpcGroup.make(
   Rpc.make('GetSettings', {
     success: FrameSettings,

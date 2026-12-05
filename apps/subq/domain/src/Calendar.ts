@@ -34,16 +34,12 @@ const isNamedTimezone = Schema.makeFilter(
   }
 )
 
-/** A date on the Gregorian calendar with no time or timezone. */
 export const CalendarDate = Schema.String.check(isRealCalendarDate).pipe(Schema.brand('CalendarDate'))
 
-/** A date on the Gregorian calendar with no time or timezone. */
 export type CalendarDate = typeof CalendarDate.Type
 
-/** A runtime-supported IANA named timezone identifier. */
 export const IanaTimezone = Schema.String.check(isNamedTimezone).pipe(Schema.brand('IanaTimezone'))
 
-/** A runtime-supported IANA named timezone identifier. */
 export type IanaTimezone = typeof IanaTimezone.Type
 
 const pad = (value: number, width = 2): string => Str.padStart(width, '0')(String(value))
@@ -54,7 +50,6 @@ const calendarDateParts = (date: CalendarDate): Partial<DateTime.DateTime.Parts>
   year: Number(Str.slice(0, 4)(date)),
 })
 
-/** Add whole Gregorian calendar days to a date-only value. */
 export const addCalendarDays: {
   (days: number): (date: CalendarDate) => CalendarDate
   (date: CalendarDate, days: number): CalendarDate
@@ -64,7 +59,6 @@ export const addCalendarDays: {
   )
 )
 
-/** Add whole Gregorian calendar months to a date-only value. */
 export const addCalendarMonths: {
   (months: number): (date: CalendarDate) => CalendarDate
   (date: CalendarDate, months: number): CalendarDate
@@ -74,7 +68,6 @@ export const addCalendarMonths: {
   )
 )
 
-/** Return the signed number of whole calendar days from `start` to `end`. */
 export const calendarDaysBetween: {
   (end: CalendarDate): (start: CalendarDate) => number
   (start: CalendarDate, end: CalendarDate): number
@@ -86,7 +79,6 @@ export const calendarDaysBetween: {
     (24 * 60 * 60 * 1000)
 )
 
-/** Project a UTC instant onto its calendar date in a persisted timezone. */
 export const projectInstantToCalendarDate: {
   (timezone: IanaTimezone): (instant: DateTime.Utc) => CalendarDate
   (instant: DateTime.Utc, timezone: IanaTimezone): CalendarDate
@@ -94,7 +86,6 @@ export const projectInstantToCalendarDate: {
   CalendarDate.make(DateTime.setZoneNamedUnsafe(instant, timezone).pipe(DateTime.formatIsoDate))
 )
 
-/** Resolve the first instant of a calendar date in a persisted timezone. */
 export const calendarDateStartUtc: {
   (timezone: IanaTimezone): (date: CalendarDate) => DateTime.Utc
   (date: CalendarDate, timezone: IanaTimezone): DateTime.Utc
@@ -105,7 +96,6 @@ export const calendarDateStartUtc: {
   }).pipe(DateTime.toUtc)
 )
 
-/** Parse a `datetime-local` control value as wall time in a persisted timezone. */
 export const parseDateTimeInputInTimezone: {
   (timezone: IanaTimezone): (value: string) => Option.Option<DateTime.Utc>
   (value: string, timezone: IanaTimezone): Option.Option<DateTime.Utc>
@@ -144,7 +134,6 @@ export const parseDateTimeInputInTimezone: {
   ).pipe(Option.map(DateTime.toUtc))
 })
 
-/** Format a UTC instant for a `datetime-local` control in a persisted timezone. */
 export const formatInstantForDateTimeInput: {
   (timezone: IanaTimezone): (instant: DateTime.Utc) => string
   (instant: DateTime.Utc, timezone: IanaTimezone): string

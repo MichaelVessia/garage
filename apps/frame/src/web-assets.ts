@@ -48,7 +48,6 @@ const contentTypeFor = (filePath: string, path: Path.Path): string =>
 
 const encodeEmbeddedWebJson = Schema.encodeEffect(Schema.fromJsonString(EmbeddedWeb))
 
-/** Read a built SPA directory into a self-contained payload for container bundling. */
 export const readEmbeddedWeb = Effect.fn('frame.webAssets.readEmbeddedWeb')(function* (webDistDir: string) {
   const fs = yield* FileSystem.FileSystem
   const path = yield* Path.Path
@@ -91,7 +90,6 @@ export const readEmbeddedWeb = Effect.fn('frame.webAssets.readEmbeddedWeb')(func
   })
 })
 
-/** Render the replacement ESM source for `src/embedded-web.ts` during container bundling. */
 export const renderEmbeddedWebModule = Effect.fn('frame.webAssets.renderEmbeddedWebModule')(function* (
   web: EmbeddedWeb
 ) {

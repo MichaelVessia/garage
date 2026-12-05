@@ -19,7 +19,6 @@ export const computeMusicIntensity: {
 
 export const midiToHz = (note: number) => 440 * 2 ** ((note - 69) / 12)
 
-// Four bars of C-major pentatonic call and response.
 const tonic = { root: 48, third: 4, lead: [72, 76, 79, 81, 79] }
 const bars = [
   tonic,

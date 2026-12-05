@@ -14,7 +14,6 @@ import type { PastItem } from '../shopping.js'
 import type { H } from './shared.js'
 import { viewNotice } from './shared.js'
 
-// Checking off an open item moves it to "Buy again"; tapping it there puts it back.
 const viewShoppingItem = (h: H, item: ShoppingItem) =>
   h.li(
     [h.Key(item.uid)],
@@ -47,7 +46,6 @@ const viewShoppingAdd = (h: H, model: Model) =>
     ]
   )
 
-// Past items shown while the field is empty, and matches shown while typing.
 const PAST_SHOWN = 24
 
 const MATCHES_SHOWN = 10
@@ -110,7 +108,6 @@ const viewOpenItems = (h: H, items: ReadonlyArray<ShoppingItem>) => {
   ]
 }
 
-// While typing, matches from past items come first so the on-screen keyboard does not cover them.
 const viewShoppingList = (h: H, items: ReadonlyArray<ShoppingItem>, draft: string) =>
   Str.trim(draft) === ''
     ? [...viewOpenItems(h, items), ...viewBuyAgain(h, items, draft)]

@@ -23,7 +23,7 @@
     "boundary-violation": "error",
     "policy-violation": "error"
   },
-  "ignoreDependencies": ["@enfect/oxlint", "@oxlint/plugins", "oxlint-plugin-effect"],
+  "ignoreDependencies": ["@enfect/oxlint", "@interfere/landmines", "@oxlint/plugins", "oxlint-plugin-effect"],
   "ignoreExports": [
     {
       "file": "**/*.config.{js,mjs,ts}",

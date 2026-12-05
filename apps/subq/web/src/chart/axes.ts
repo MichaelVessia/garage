@@ -8,8 +8,6 @@ import type { ChartFrame, SchedulePeriod } from './layout.ts'
 import { ClearedChartTooltip, HoveredChartTooltip, HoveredChartZoom, StartedChartZoom } from './state.ts'
 import type { ChartMessage, ChartState } from './state.ts'
 
-// Background chart layers: grid, axes, schedule bands, and drag-zoom hit strips.
-
 interface LayerOptions<Message> {
   readonly h: Html.H<Message | ChartMessage>
   readonly frame: ChartFrame
@@ -139,7 +137,6 @@ export const viewScheduleBands = <Message>({
   })
 }
 
-// Zoom hit strips: one per x-axis day-ish interval (60 strips)
 const STRIPS = 60
 
 export const viewZoomStrips = <Message>({

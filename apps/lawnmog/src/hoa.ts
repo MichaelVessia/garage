@@ -64,7 +64,6 @@ export function inspectLot({ lot, tick }: { lot: Lot; tick: number }): Lot {
   }
 }
 
-// Advance first so an owner's return cannot enable fines on elapsed ticks.
 export function visitBlock({
   block,
   credential,

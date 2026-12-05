@@ -40,7 +40,6 @@ import {
 } from './shared.js'
 import { viewWeather } from './weather.js'
 
-// Every event opens its detail sheet.
 const tapEvent = (h: H, event: CalendarEvent) => [h.Role('button'), h.OnClick(Message.ClickedEvent({ event }))]
 
 const eventsOn = (events: ReadonlyArray<CalendarEvent>, date: CalendarDate, timezone: IanaTimezone) =>
@@ -110,8 +109,6 @@ const viewMore = (h: H, hidden: number, date: CalendarDate) =>
       ]
     : []
 
-// Timed rows that fit the card: upcoming first, then the latest past ones while space remains.
-// "+n more" counts only upcoming rows that did not fit; past rows that do not fit are simply left out.
 const visibleRows = (timed: ReadonlyArray<CalendarEvent>, now: DateTime.DateTime, budget: number) => {
   const upcoming = Arr.filter(timed, (event) => !hasEnded(event, now))
   const past = Arr.filter(timed, (event) => hasEnded(event, now))
@@ -123,7 +120,6 @@ const visibleRows = (timed: ReadonlyArray<CalendarEvent>, now: DateTime.DateTime
   return { shown, hidden: Math.max(0, upcoming.length - room) }
 }
 
-// A full day's agenda for the calendar's day view: all-day chips, then every timed row.
 const viewAgenda = (
   h: H,
   items: ReadonlyArray<CalendarEvent>,
@@ -154,11 +150,6 @@ const viewAgenda = (
   return [...viewChips(h, allDay), ...timedItems, ...tailNotice]
 }
 
-// ============================================
-// Today
-// ============================================
-
-// Today: the next event always shows, even when it falls on a later day.
 const viewTodayAgenda = (
   h: H,
   events: ReadonlyArray<CalendarEvent>,
@@ -171,7 +162,6 @@ const viewTodayAgenda = (
   const timed = Arr.filter(items, (event) => isTimed(event))
   const nextToday = nextTimed(timed, now)
 
-  // A next event tomorrow is marked on the Tomorrow card instead, so it shows only once.
   const nextLater = Option.isNone(nextToday)
     ? Option.filter(
         Arr.findFirst(
@@ -183,7 +173,6 @@ const viewTodayAgenda = (
     : Option.none()
 
   const budget = 4 - (Arr.isReadonlyArrayNonEmpty(allDay) ? 1 : 0)
-  // Once nothing remains today, the past rows give way to the next event on a later day.
   const { shown, hidden } = Option.isSome(nextToday) ? visibleRows(timed, now, budget) : { shown: [], hidden: 0 }
   const nextId = Option.map(nextToday, (event) => event.id)
 
@@ -321,10 +310,6 @@ export const viewToday: {
     ]
   )
 })
-
-// ============================================
-// Calendar
-// ============================================
 
 const iconButton = (h: H, name: IconName, label: string, message: Message) =>
   h.button([h.Class('icon-btn'), h.Type('button'), h.AriaLabel(label), h.OnClick(message)], [icon(h, name)])

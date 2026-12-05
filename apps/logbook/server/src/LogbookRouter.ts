@@ -30,7 +30,6 @@ export const LogbookRouter = Effect.gen(function* () {
       return yield* frame
     }
     const isRpcPath = path === '/api' || Str.startsWith('/api/')(path)
-    // RPC middleware sends typed denials to clients, including after a WebSocket upgrade.
     if (
       isRpcPath &&
       (request.headers['upgrade'] === 'websocket' ||

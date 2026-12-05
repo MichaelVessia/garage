@@ -28,16 +28,12 @@ const isNamedTimezone = Schema.makeFilter(
   }
 )
 
-/** A date on the Gregorian calendar with no time or timezone. */
 export const CalendarDate = Schema.String.check(isRealCalendarDate).pipe(Schema.brand('CalendarDate'))
 
-/** A date on the Gregorian calendar with no time or timezone. */
 export type CalendarDate = typeof CalendarDate.Type
 
-/** A runtime-supported IANA named timezone identifier. */
 export const IanaTimezone = Schema.String.check(isNamedTimezone).pipe(Schema.brand('IanaTimezone'))
 
-/** A runtime-supported IANA named timezone identifier. */
 export type IanaTimezone = typeof IanaTimezone.Type
 
 const calendarDateParts = (date: CalendarDate): Partial<DateTime.DateTime.Parts> => ({
@@ -46,7 +42,6 @@ const calendarDateParts = (date: CalendarDate): Partial<DateTime.DateTime.Parts>
   year: Number(Str.slice(0, 4)(date)),
 })
 
-/** Add whole Gregorian calendar days to a date-only value. */
 export const addCalendarDays: {
   (days: number): (date: CalendarDate) => CalendarDate
   (date: CalendarDate, days: number): CalendarDate
@@ -56,7 +51,6 @@ export const addCalendarDays: {
   )
 )
 
-/** Project an instant onto its calendar date in a timezone. */
 export const calendarDateOf: {
   (timezone: IanaTimezone): (instant: DateTime.DateTime) => CalendarDate
   (instant: DateTime.DateTime, timezone: IanaTimezone): CalendarDate
@@ -64,7 +58,6 @@ export const calendarDateOf: {
   CalendarDate.make(DateTime.setZoneNamedUnsafe(instant, timezone).pipe(DateTime.formatIsoDate))
 )
 
-/** Resolve the first instant of a calendar date in a timezone. */
 export const calendarDateStartUtc: {
   (timezone: IanaTimezone): (date: CalendarDate) => DateTime.Utc
   (date: CalendarDate, timezone: IanaTimezone): DateTime.Utc
@@ -75,6 +68,5 @@ export const calendarDateStartUtc: {
   }).pipe(DateTime.toUtc)
 )
 
-/** Day of week for a calendar date, 0 = Sunday. */
 export const calendarDayOfWeek = (date: CalendarDate): number =>
   DateTime.getPartUtc(DateTime.makeUnsafe(calendarDateParts(date)), 'weekDay')

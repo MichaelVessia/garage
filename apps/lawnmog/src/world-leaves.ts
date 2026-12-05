@@ -23,7 +23,6 @@ type Gust = {
 
 export function leafFlights(root: Container3D) {
   const colors = [0xb9_57_24, 0xe4_a6_3c, 0x99_40_2a]
-  // Reuse the oldest burst when a player keeps the throttle down.
   const bursts = Array.from({ length: 4 }, () => {
     const group = root.addChild(new Container3D())
     group.visible = false

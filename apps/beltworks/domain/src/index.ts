@@ -128,5 +128,4 @@ export function createRuntimeFromSave(save: unknown) {
     : Result.failure('Invalid Beltworks board index or layout')
 }
 
-// Apply player edits while production is paused.
 export const applyEdits = Game.Schedule(processCommands, Game.Schedule.applyDeferred())

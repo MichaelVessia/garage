@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { assert, it } from '@effect/vitest'
 import { createRuntime, exportSave, simulation } from '@garage/beltworks-domain'
 import { vi } from 'vitest'
@@ -56,17 +57,13 @@ it('keeps the current factory when a shared snapshot is invalid', () => {
 })
 
 it('keeps the leaderboard identity independent of the private cloud save key', () => {
-  const keys = new Map([['beltworks:player-id:v4', 'private-save-key']])
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => keys.get(key) ?? null,
-    setItem: (key: string, value: string) => keys.set(key, value),
-  })
+  localStorage.setItem('beltworks:player-id:v4', 'private-save-key')
   try {
     const id = leaderboardPlayerId()
     assert.notEqual(id, 'private-save-key')
     assert.equal(leaderboardPlayerId(), id)
-    assert.equal(keys.get('beltworks:player-id:v4'), 'private-save-key')
+    assert.equal(localStorage.getItem('beltworks:player-id:v4'), 'private-save-key')
   } finally {
-    vi.unstubAllGlobals()
+    localStorage.clear()
   }
 })

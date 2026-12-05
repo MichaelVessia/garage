@@ -97,7 +97,7 @@ export function createProfileStore() {
     try {
       Option.map(S.encodeOption(codec)(value), (text) => localStorage.setItem(storageKey, text))
     } catch {
-      // Keep the session in memory when browser storage is unavailable.
+      return value.profile
     }
     return value.profile
   }

@@ -44,7 +44,6 @@ const normalizeBaseUrl = (url: string): string => (Str.endsWith('/')(url) ? Str.
 
 const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW']
 
-// Home Assistant reports the bearing in degrees or, for some integrations, as a compass point.
 const bearingDegrees = (bearing: number | string): Option.Option<number> =>
   Match.value(bearing).pipe(
     Match.when(Match.number, (degrees) => Option.some(degrees)),
@@ -56,7 +55,6 @@ const bearingDegrees = (bearing: number | string): Option.Option<number> =>
     )
   )
 
-// The frame shows at most a day of hourly forecast.
 const HOURS_KEPT = 24
 
 const responseFor = <A>(responses: Record<string, A>, entity: string): Effect.Effect<A, HomeAssistantError> =>
@@ -154,7 +152,6 @@ export const HomeAssistantApiLive = Layer.effect(
       return items
     })
 
-    // A configured entity that Home Assistant no longer knows is shown as unavailable, not as an error.
     const entityState = (entityId: string) =>
       http.getJson(`/api/states/${entityId}`, EntityStateResponse).pipe(
         Effect.asSome,
@@ -266,7 +263,6 @@ export const HomeAssistantApiLive = Layer.effect(
             [http.getJson(`/api/states/${config.weatherEntity}`, WeatherStateResponse), forecastEntries('daily')],
             { concurrency: 2 }
           ).pipe(withinTimeout),
-          // Some weather integrations offer no hourly forecast; the frame then shows the daily one alone.
           forecastEntries('hourly').pipe(
             withinTimeout,
             Effect.catch((error) => Effect.logDebug('Hourly forecast unavailable', error.code).pipe(Effect.as([])))

@@ -14,7 +14,6 @@ import type { Model } from '../src/main.js'
 import { Message } from '../src/message.js'
 import { view } from '../src/view.js'
 
-// Monday 2026-11-02, 10:00 in New York.
 const initial = init({ now: DateTime.makeUnsafe('2026-11-02T15:00:00Z'), bootVersion: Option.none() }).model
 
 const ready: Model = {
@@ -112,10 +111,8 @@ describe('today screen', () => {
     expect(html).toContain('"fc-day":true,"wx-rain":true')
     expect(html).toContain('"fc-day":true,"wx-storm":true')
     expect(html).toContain('"fc-day":true,"wx-snow":true')
-    // An unknown condition falls back to the neutral cloud tone.
     expect(html).toContain('"fc-day":true,"wx-cloud":true')
     expect(html).toContain('ic-accent')
-    // Only rain chances of 30% or more are shown.
     expect(html).toContain('90%')
     expect(html).not.toContain('20%')
   })

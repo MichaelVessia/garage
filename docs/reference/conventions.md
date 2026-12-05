@@ -48,6 +48,10 @@ No `any`, no non-null assertion (`!`), no type assertions (`as Type`,
 `no-unsafe-typecast-at-boundary` and `no-typed-boundary-assignment` catch the
 boundary-data form specifically.
 
+Garage uses `@interfere/landmines` to reject prose comments and test patterns
+that can hide failures. Keep tool directives and use single-line `WARNING:` or
+`SAFETY:` comments for hazards. State the reason for each suppression.
+
 ## Effect idioms
 
 Effect idioms are enforced mechanically by the Effect language-service

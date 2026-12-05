@@ -96,7 +96,6 @@ export class AccessJwt extends Context.Service<
           Arr.flatMap(keys, (key) => Option.toArray(Schema.decodeUnknownOption(RsaPublicKey)(key)))
         )
       )
-    // Share the public keys across Worker requests. Keep the fetch in the current request.
     const cache = yield* Ref.make(Option.none<CachedKeys>())
 
     const verify = Effect.fn('logbook.accessJwt.verify')(function* ({ token, issuer, audience }: Verification) {

@@ -16,7 +16,6 @@ const routes = Route.union({
 type LogbookRoute = typeof routes.Type
 
 export const assetPath = (assetId: AssetId): string => {
-  // Browsers normalize a bare dot segment before the app receives the URL.
   const segment = assetId === '.' || assetId === '..' ? `:${assetId}` : encodeURIComponent(assetId)
   return `${assetPrefix}${segment}`
 }
@@ -37,7 +36,6 @@ const assetFromSegment = (segment: string): Option.Option<AssetId> => {
 const parse = (url: string): Option.Option<LogbookRoute> => {
   const pathname = Str.split(/[?#]/u)(url)[0]
   if (Str.startsWith(assetPrefix)(pathname)) {
-    // The raw colon marks a dot ID. A percent-encoded colon belongs to the ID.
     return Option.some(
       assetFromSegment(Str.slice(assetPrefix.length)(pathname)).pipe(
         Option.match({ onNone: routes.Assets, onSome: (assetId) => routes.Asset({ params: { assetId } }) })
@@ -61,7 +59,6 @@ const print = (route: LogbookRoute): string =>
 
 export const LogbookRoutes = Object.assign(routes, {
   parse,
-  // Unknown links leave the app. A direct visit to an unknown path shows Due.
   resolve: (url: string): Option.Option<Route.Resolved<LogbookRoute>> =>
     Option.some({ route: Option.getOrElse(parse(url), routes.Due), redirected: false, notFound: false, invalid: [] }),
   print,

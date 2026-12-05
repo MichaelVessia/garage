@@ -33,13 +33,10 @@ import { labelColors, listWindow, toOccurrences } from './google.js'
 import { CalendarConfig, CalendarFeed } from './services.js'
 import type { InstantRange } from './services.js'
 
-// The frame polls every few minutes; each window is read from Google at most this often.
 const FEED_TTL = Duration.minutes(5)
 
-// A window nobody has asked for in this long is dropped instead of kept as a fallback.
 const STALE_LIMIT = Duration.days(1)
 
-// Google issues access tokens for at most an hour; the frame renews them a little early.
 const TOKEN_LIFETIME = Duration.hours(1)
 
 const TOKEN_MARGIN = Duration.minutes(5)
@@ -70,7 +67,6 @@ interface CachedWindow {
   readonly fetchedAtMillis: number
 }
 
-// Shared SDK errors carry no status, so it is recovered from the error class.
 const STATUS_BY_TAG = {
   BadRequest: 400,
   Unauthorized: 401,
@@ -86,7 +82,6 @@ const STATUS_BY_TAG = {
   GatewayTimeout: 504,
 } satisfies Record<string, number>
 
-// Google's error messages can echo request details, so only the status survives.
 const toCalendarError = (error: ListEventsError | GetCalendarsError): CalendarError =>
   Match.value(error).pipe(
     Match.tag('HttpClientError', () => calendarUnreachable({ message: 'Google Calendar could not be reached' })),
@@ -122,7 +117,6 @@ export const CalendarFeedLive: Layer.Layer<
     const tokens = yield* Ref.make(Option.none<CachedToken>())
     const windows = yield* Ref.make(HashMap.empty<string, CachedWindow>())
 
-    // Sign in as the service account with a signed JWT assertion (OAuth 2.0 JWT bearer grant).
     const signIn = Effect.fn('frame.calendar.signIn')(function* (nowMillis: number) {
       const issuedAt = Math.floor(nowMillis / 1000)
 
@@ -180,7 +174,6 @@ export const CalendarFeedLive: Layer.Layer<
     const download = Effect.fn('frame.calendar.download')(function* (range: InstantRange) {
       const token = yield* accessToken()
 
-      // The calendar carries the event labels; reading it with the events keeps label colour changes current.
       const { events, calendar } = yield* Effect.all(
         {
           events: listEvents
@@ -192,7 +185,6 @@ export const CalendarFeedLive: Layer.Layer<
       ).pipe(
         Effect.provideService(Credentials, Effect.succeed({ accessToken: token })),
         Effect.provideService(HttpClient.HttpClient, client),
-        // A rejected token is signed in again on the next request.
         Effect.tapError((error) => (P.isTagged(error, 'Unauthorized') ? Ref.set(tokens, Option.none()) : Effect.void)),
         Effect.mapError(toCalendarError)
       )
@@ -203,7 +195,6 @@ export const CalendarFeedLive: Layer.Layer<
     })
 
     return CalendarFeed.of({
-      // Serve a fresh copy when possible and fall back to the last good copy when Google is unavailable.
       occurrences: Effect.fn('frame.calendar.occurrences')(function* (range: InstantRange) {
         const key = windowKey(range)
         const now = yield* Clock.currentTimeMillis

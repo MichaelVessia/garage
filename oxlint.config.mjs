@@ -26,14 +26,27 @@ export default defineConfig({
     { name: 'anti-slop-effect', specifier: './tools/oxlint/anti-slop/effect/index.ts' },
     { name: 'effect', specifier: 'oxlint-plugin-effect/plugin' },
     { name: 'enfect', specifier: '@enfect/oxlint' },
+    { name: 'landmines', specifier: '@interfere/landmines' },
   ],
   rules: {
     ...cloudflare.rules,
+    'landmines/no-comments': ['error', { allow: ['WARNING', 'SAFETY'], publicApi: [] }],
+    'landmines/no-cold-import-in-test': 'error',
+    'landmines/no-cold-start-in-test': 'error',
+    'landmines/no-conditional-expect': 'error',
+    'landmines/no-elapsed-time-bound': 'error',
+    'landmines/no-fixed-sleep': 'error',
+    'landmines/no-flake-masking': 'error',
+    'landmines/no-imported-mutation': 'error',
+    'landmines/no-parameter-branch': 'error',
+    'landmines/no-project-max-workers': 'error',
+    'landmines/no-shared-signal': 'error',
+    'landmines/no-silent-catch': 'error',
+    'landmines/no-test-doubles': 'error',
+    'landmines/no-unsignaled-poll': 'error',
 
-    // Effect and Alchemy expose APIs through namespace imports.
     'import/no-namespace': ['error', { ignore: ['effect', 'effect/**', '@effect/**', 'alchemy', '@alchemy.run/**'] }],
 
-    // Effect AST rules (K-Mistele/anti-slop)
     'anti-slop-effect/no-manual-effect-error-tag': 'error',
     'anti-slop-effect/no-manual-tag-comparison': 'error',
     'anti-slop-effect/no-manual-tagged-construction': 'error',
@@ -53,7 +66,6 @@ export default defineConfig({
     'anti-slop-effect/stream-large-files': 'error',
     'anti-slop-effect/throw-in-effect-gen': 'error',
 
-    // Effect runtime rules (cevr/effect-oxlint)
     'effect/noAliasTestLayer': 'error',
     'effect/noEagerAcquire': 'error',
     'effect/noManagedRuntimeInEffect': 'error',
@@ -65,7 +77,6 @@ export default defineConfig({
     'effect/requireSuppressionReason': 'error',
     'effect/requireForceKillAfter': 'error',
 
-    // Effect rules (@enfect/oxlint)
     'enfect/effect-promise-vs-trypromise': 'error',
     'enfect/prefer-redacted-config': 'error',
     'enfect/avoid-option-getorthrow': 'error',
@@ -91,7 +102,6 @@ export default defineConfig({
       },
     },
     {
-      // Real entry points where Effect programs may be executed.
       files: [
         'apps/*/src/main.ts',
         'apps/*/src/worker.ts',
