@@ -17,6 +17,9 @@ it('keeps the complete Fallow configuration narrow and reviewable', () => {
     $schema: 'https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json',
     entry: [
       'apps/games/public/index.html',
+      'apps/frame/scripts/preflight.ts',
+      'apps/frame/scripts/check-webview-compat.ts',
+      'apps/frame/web/index.html',
       'apps/beltworks/alchemy.run.ts',
       'apps/beltworks/web/index.html',
       'apps/beltworks/web/src/worker.ts',

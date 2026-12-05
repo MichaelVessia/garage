@@ -1,0 +1,6 @@
+*
+!dist/
+!dist/server.mjs
+!web/
+!web/dist/
+!web/dist/**
