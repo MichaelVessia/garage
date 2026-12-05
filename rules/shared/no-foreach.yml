@@ -3,7 +3,7 @@
 id: no-foreach
 language: tsx
 severity: error
-message: "Prefer for...of over forEach for better performance"
+message: "This loop calls an array callback for each item. A loop keeps control flow in the enclosing function. Fix: Use `for...of`."
 
 rule:
   pattern: $ARRAY.forEach($$$ARGS)

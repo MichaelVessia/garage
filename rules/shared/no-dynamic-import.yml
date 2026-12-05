@@ -3,7 +3,7 @@
 id: no-dynamic-import
 language: tsx
 severity: error
-message: "Avoid dynamic imports - use static imports instead"
+message: "This import loads a module at runtime. Static imports make dependencies visible to the analysis tools. Fix: Move the dependency to a top-level `import`."
 
 rule:
   pattern: import($$$)

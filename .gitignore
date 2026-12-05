@@ -11,6 +11,7 @@ result
 docs/superpowers/
 docs/plans/
 .scratch/
+.agent_sources/
 .claude/*
 !.claude/settings.json
 .codex/

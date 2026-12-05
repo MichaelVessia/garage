@@ -3,7 +3,7 @@
 id: no-reprovide-ambient-service
 language: tsx
 severity: error
-message: "Do not re-provide a service captured with yield*. Provide its implementing Layer once at the composition root."
+message: "This call supplies a service already obtained from the Effect context. Repeated provision hides where the application selects the service implementation. Fix: Provide the implementing `Layer` once at the composition root."
 
 utils:
   function-boundary:

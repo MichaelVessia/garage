@@ -26,6 +26,12 @@ The most local applicable instructions take precedence over broader ones.
 - Run the focused checks named by the owning context, then `bun run validate`
   before committing.
 
+## Source-first Effect and Alchemy work
+
+Read `node_modules/effect/AGENTS.md` first. To inspect the pinned Effect or
+Alchemy source, run `./scripts/vendor-agent-sources.sh`. Read the mirrors in
+`.agent_sources/github.com/`. Use `--refresh` to update existing mirrors.
+
 ## Deeper guidance
 
 - [Repository conventions](docs/reference/conventions.md)

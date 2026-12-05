@@ -3,7 +3,7 @@
 id: effect-fn-span-name
 language: tsx
 severity: error
-message: "Use a dotted scope and operation for the span name, such as frame.calendar.fetchEvents. Each segment must start with a lowercase letter and contain only letters and digits. For templates, the joined static parts must meet this pattern."
+message: "This span name does not match the dotted naming convention. Consistent names make traces easier to search. Fix: Use a name such as `frame.calendar.fetchEvents` with lowercase initials and alphanumeric segments."
 
 utils:
   string-name:

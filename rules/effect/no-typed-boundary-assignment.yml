@@ -3,7 +3,7 @@
 id: no-typed-boundary-assignment
 language: tsx
 severity: error
-message: "Unsafe typed assignment on external data - validate first, then assign the decoded value"
+message: "This assignment gives external data an unchecked type. A type annotation cannot check runtime values. Fix: Decode the input with `Schema` before assignment."
 
 rule:
   all:

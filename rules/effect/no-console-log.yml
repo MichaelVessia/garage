@@ -3,7 +3,7 @@
 id: no-console-log
 language: tsx
 severity: error
-message: "Use Effect logging utilities instead of console methods"
+message: "This code calls the global console. The global console bypasses the application logger. Fix: Use `Effect.log` or `Console` from `effect/Console`."
 
 rule:
   any:

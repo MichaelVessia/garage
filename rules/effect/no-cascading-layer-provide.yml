@@ -3,7 +3,7 @@
 id: no-cascading-layer-provide
 language: tsx
 severity: error
-message: "Use one Layer.provide or Layer.provideMerge stage per pipe, and name the intermediate layer before a nested provision. Combine independent dependencies with Layer.provide(Layer.mergeAll(...))."
+message: "This pipe has multiple provision steps. A later step can hide a dependency of an earlier step. Fix: Combine independent layers with `Layer.mergeAll` and use one `Layer.provide` step per pipe."
 
 utils:
   layer-provision:

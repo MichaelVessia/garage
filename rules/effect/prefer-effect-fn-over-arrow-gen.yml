@@ -3,7 +3,7 @@
 id: prefer-effect-fn-over-arrow-gen
 language: tsx
 severity: error
-message: "Named arrow returning Effect.gen — use Effect.fn('<scope>.<name>')(function* (…) { … }) so the call gets a traced span"
+message: "This named function wraps `Effect.gen` in an arrow. The wrapper provides no span for the call. Fix: Declare the function with `Effect.fn(\"scope.operation\")`."
 
 rule:
   any:

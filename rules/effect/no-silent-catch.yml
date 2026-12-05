@@ -3,7 +3,7 @@
 id: no-silent-catch
 language: tsx
 severity: error
-message: "Silent error swallowing - observe the error (Effect.tapError + Effect.logDebug at minimum) before recovering or discarding it"
+message: "This handler discards the error without observing it. Silent recovery hides the cause of the failure. Fix: Record the error with `Effect.tapError` and `Effect.logDebug` before recovery."
 
 utils:
   effect-log-call:

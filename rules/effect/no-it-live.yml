@@ -3,7 +3,7 @@
 id: no-it-live
 language: tsx
 severity: error
-message: "Don't use it.live to test Effect.timeout / Effect.sleep / Schedule — drive virtual time with Effect.forkChild + TestClock.adjust"
+message: "This test uses live time. Wall-clock time makes timing tests slower and less predictable. Fix: Fork with `Effect.forkChild` and advance time with `TestClock.adjust`."
 
 rule:
   any:

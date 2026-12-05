@@ -3,7 +3,7 @@
 id: no-unsafe-typecast-at-boundary
 language: tsx
 severity: error
-message: "Unsafe type assertion on external data - use Schema.decodeUnknown instead"
+message: "This assertion assigns a type to external data. A type assertion does not validate the input at runtime. Fix: Decode the input with `Schema.decodeUnknownEffect`."
 
 rule:
   any:

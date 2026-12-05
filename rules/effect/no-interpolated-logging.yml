@@ -3,7 +3,7 @@
 id: no-interpolated-logging
 language: tsx
 severity: error
-message: "Use static log messages with structured fields (no template interpolation in logger calls)"
+message: "This log message interpolates values. Static messages let log tools group records for the same event. Fix: Pass the values as structured fields to `Effect.logInfo`."
 
 rule:
   any:

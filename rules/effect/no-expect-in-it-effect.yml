@@ -3,7 +3,7 @@
 id: no-expect-in-it-effect
 language: tsx
 severity: error
-message: "Use assert.* from @effect/vitest instead of expect inside it.effect / it.effect.each / it.effect.prop / it.scoped / it.live"
+message: "This Effect test uses a Vitest expectation. Effect tests run assertions through the Effect test adapter. Fix: Use `assert` from `@effect/vitest`."
 
 rule:
   all:

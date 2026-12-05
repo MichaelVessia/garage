@@ -3,7 +3,7 @@
 id: no-raw-stdio-write
 language: tsx
 severity: error
-message: "Raw process.stdout/stderr.write bypasses Effect - use yield* Console.log / Console.error from 'effect/Console'"
+message: "This call writes directly to a process stream. Direct writes bypass the Effect Console service. Fix: Use `Console.log` or `Console.error` from `effect/Console`."
 
 rule:
   any:

@@ -3,7 +3,7 @@
 id: no-effect-fn-rewrap
 language: tsx
 severity: error
-message: "Don't wrap Effect.gen inside Effect.fn — hoist .pipe operators into Effect.fn's trailing args"
+message: "This `Effect.fn` wraps an existing `Effect.gen`. The nested generator adds an unnecessary wrapper. Fix: Pass the generator and its operators directly to `Effect.fn`."
 
 rule:
   all:

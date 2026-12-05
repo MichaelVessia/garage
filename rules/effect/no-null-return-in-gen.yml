@@ -3,7 +3,7 @@
 id: no-null-return-in-gen
 language: tsx
 severity: error
-message: "Return Option instead of null from Effect.gen / Effect.fn generators"
+message: "This Effect generator returns `null`. An Option makes absence explicit to callers. Fix: Return `Option.none()` for the absent result."
 
 rule:
   any:

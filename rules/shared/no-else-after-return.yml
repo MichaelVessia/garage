@@ -3,7 +3,7 @@
 id: no-else-after-return
 language: tsx
 severity: error
-message: "Unnecessary else after return - prefer early return pattern"
+message: "This branch has an `else` after a return. The return already exits the function. Fix: Move the `else` body after the branch."
 
 rule:
   pattern: |

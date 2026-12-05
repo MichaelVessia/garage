@@ -3,7 +3,7 @@
 id: no-effect-run-in-tests
 language: tsx
 severity: error
-message: "Use it.effect from @effect/vitest instead of Effect.run* in tests"
+message: "This test runs an Effect directly. The test adapter supplies the test services and manages cleanup. Fix: Run the test with `it.effect` from `@effect/vitest`."
 
 rule:
   any:

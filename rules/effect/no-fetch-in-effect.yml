@@ -3,7 +3,7 @@
 id: no-fetch-in-effect
 language: tsx
 severity: error
-message: "Use @effect/platform HttpClient instead of raw fetch wrapped in Effect.tryPromise"
+message: "This Effect calls raw `fetch`. The raw call bypasses the HTTP client service that tests can replace. Fix: Send the request with `HttpClient`."
 
 rule:
   any:

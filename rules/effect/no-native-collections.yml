@@ -3,7 +3,7 @@
 id: no-native-collections
 language: tsx
 severity: error
-message: "Use Effect's HashMap, HashSet, MutableHashMap, or MutableHashSet instead of a native Map or Set."
+message: "This collection uses a native constructor. Native collections use reference equality for object keys and members. Fix: Use an Effect collection such as `HashMap` or `HashSet`."
 
 rule:
   any:

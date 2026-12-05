@@ -3,7 +3,7 @@
 id: no-runpromise-in-effect
 language: tsx
 severity: error
-message: "Avoid Effect.runPromise/runSync; use yield* in Effect.gen or run at app boundaries (BunRuntime.runMain)"
+message: "This code starts an Effect inside another Effect runtime or outside the application entry point. Part of the program can lose the active context and scope. Fix: Compose with `yield*` and run the program at the boundary with `BunRuntime.runMain`."
 
 rule:
   any:

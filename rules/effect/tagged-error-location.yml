@@ -3,7 +3,7 @@
 id: tagged-error-location
 language: tsx
 severity: error
-message: "Define error classes in errors.ts, not here"
+message: "This tagged error is declared outside the error module. One module makes the package errors easy to find. Fix: Move the declaration to `errors.ts`."
 
 rule:
   any:

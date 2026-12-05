@@ -3,7 +3,7 @@
 id: no-throw-in-effect-generator
 language: tsx
 severity: error
-message: "Use Effect.fail instead of throw in Effect generators"
+message: "This generator throws an exception. A throw bypasses the typed error channel. Fix: Return `yield* Effect.fail(error)`."
 
 rule:
   pattern: throw $ERROR
