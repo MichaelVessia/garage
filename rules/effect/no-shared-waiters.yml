@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/typescript_rule.json
+
+id: no-shared-waiters
+language: tsx
+severity: error
+message: 'Module scope must not construct Effect concurrency or state primitives. Shared state can retain waiters across Worker requests. Fix: Allocate the primitive inside `Effect.gen` or a layer constructor.'
+
+rule:
+  kind: call_expression
+  has:
+    field: function
+    kind: member_expression
+    any:
+      - all:
+          - has: { field: object, regex: '^(Deferred|Semaphore|Ref|Latch)$' }
+          - has: { field: property, regex: '^make$' }
+      - all:
+          - has: { field: object, regex: '^Cache$' }
+          - has: { field: property, regex: '^make(With)?$' }
+      - all:
+          - has: { field: object, regex: '^(Queue|PubSub)$' }
+          - has: { field: property, regex: '^(bounded|unbounded|sliding|dropping)$' }
+  not:
+    inside:
+      stopBy: end
+      any:
+        - kind: arrow_function
+        - kind: function_declaration
+        - kind: function_expression
+        - kind: generator_function_declaration
+        - kind: generator_function
+        - kind: method_definition
+        - pattern: Layer.effect($$$)
+        - pattern: Layer.effect($$$SERVICE)($$$EFFECT)
+        - pattern: Layer.effect<$$$TYPES>($$$SERVICE)($$$EFFECT)
+        - pattern: Layer.effect<$$$TYPES>($$$)
+        - pattern: Layer.effectContext($$$)
+        - pattern: Layer.effectDiscard($$$)
+
+files:
+  - 'apps/*/src/**/*.{ts,tsx}'
+  - 'apps/*/server/src/**/*.{ts,tsx}'
+  - 'packages/*/src/**/*.{ts,tsx}'
+
+ignores:
+  - 'apps/*/{domain,web}/src/**'
+  - '**/test/**'
+  - '**/tests/**'
+  - '**/__tests__/**'
+  - '**/*.test.{ts,tsx}'
+  - '**/*.spec.{ts,tsx}'
+  - '**/node_modules/**'
