@@ -34,12 +34,14 @@ const Origin = Schema.String.check(Schema.isPattern(/^https?:\/\/(?:[a-z0-9.-]+|
 
 export const galleryOrigin = (name: string) => Config.schema(Origin, name).pipe(Config.option)
 
-export const galleryRequest = <A>(request: Effect.Effect<A, GalleryError>) =>
+const galleryRequest = <A>(request: Effect.Effect<A, GalleryError>) =>
   request.pipe(
     Effect.provideService(FetchHttpClient.RequestInit, { redirect: 'manual' }),
-    Effect.withTracerEnabled(false),
-    Effect.timeoutOrElse({ duration: '10 seconds', orElse: () => Effect.fail(unreachable()) })
+    Effect.withTracerEnabled(false)
   )
+
+export const galleryTimeout = (duration: Duration.Duration) =>
+  Effect.timeoutOrElse({ duration, orElse: () => Effect.fail(unreachable()) })
 
 export const galleryClient = ({
   client,

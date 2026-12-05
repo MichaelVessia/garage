@@ -3,6 +3,7 @@ import * as BunServices from '@effect/platform-bun/BunServices'
 import { afterAll, assert, describe, it } from '@effect/vitest'
 import * as ConfigProvider from 'effect/ConfigProvider'
 import * as Effect from 'effect/Effect'
+import * as Fiber from 'effect/Fiber'
 import * as HttpClient from 'effect/http/HttpClient'
 import type * as HttpClientRequest from 'effect/http/HttpClientRequest'
 import * as HttpClientResponse from 'effect/http/HttpClientResponse'
@@ -14,16 +15,18 @@ import * as Redacted from 'effect/Redacted'
 import * as Result from 'effect/Result'
 import * as Schema from 'effect/Schema'
 import * as Str from 'effect/String'
+import * as TestClock from 'effect/testing/TestClock'
 
-import { IanaTimezone, MediaAction } from '#shared'
+import { IanaTimezone, MediaAction, ShoppingItemAddition } from '#shared'
 
+import { FrameAppLive } from '../src/app.js'
 import { CalendarFeedLive } from '../src/calendar/http.js'
 import { CalendarConfig } from '../src/calendar/services.js'
 import { FrameHandlersLive } from '../src/handlers.js'
 import { HomeAssistantApiLive } from '../src/home-assistant/http.js'
 import { parseMediaSlots, parseQuickPlay } from '../src/home-assistant/media.js'
 import type { MediaConfig } from '../src/home-assistant/media.js'
-import { HomeAssistantConfig } from '../src/home-assistant/services.js'
+import { HomeAssistantApi, HomeAssistantConfig } from '../src/home-assistant/services.js'
 import { ImmichFeed } from '../src/immich/services.js'
 import { LogbookFeed } from '../src/logbook/services.js'
 import { ReadyMediaFeed } from '../src/media-feed/services.js'
@@ -197,6 +200,38 @@ const rpc = (tag: string, payload: Option.Option<Readonly<Record<string, string>
 const get = (path: string) => send(new Request(`http://frame.test${path}`))
 
 describe('frame server', () => {
+  it.effect('passes the configured timeout to the live Home Assistant adapter', () =>
+    Effect.gen(function* () {
+      const account = yield* makeServiceAccount
+      const key = yield* encodeJson({
+        type: 'service_account',
+        client_email: account.clientEmail,
+        private_key: Redacted.value(account.privateKey),
+      })
+      const env = {
+        GOOGLE_CALENDAR_ID: calendarId,
+        GOOGLE_SERVICE_ACCOUNT_KEY: key,
+        HOME_ASSISTANT_URL: 'http://ha.example.test:8123',
+        HOME_ASSISTANT_TOKEN: 'fixture-ha-token',
+        HOME_ASSISTANT_TIMEOUT: '2 seconds',
+      }
+      const dependencies = Layer.merge(
+        ConfigProvider.layer(ConfigProvider.fromEnv({ env })),
+        Layer.succeed(
+          HttpClient.HttpClient,
+          HttpClient.make(() => Effect.never)
+        )
+      )
+      const api = yield* HomeAssistantApi.pipe(Effect.provide(FrameAppLive.pipe(Layer.provide(dependencies))))
+      const write = yield* api
+        .addShoppingItem(ShoppingItemAddition.make({ summary: 'Bread' }))
+        .pipe(Effect.flip, Effect.forkChild)
+      yield* TestClock.adjust('2 seconds')
+      const error = yield* Fiber.join(write)
+      assert.strictEqual(error._tag, 'HomeAssistantUnreachableError')
+    })
+  )
+
   it.effect('reports readiness with the version embedded in the served page', () =>
     Effect.gen(function* () {
       const health = yield* get('/health')

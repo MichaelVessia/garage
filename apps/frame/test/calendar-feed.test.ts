@@ -3,6 +3,7 @@ import * as Arr from 'effect/Array'
 import * as ConfigProvider from 'effect/ConfigProvider'
 import * as DateTime from 'effect/DateTime'
 import * as Effect from 'effect/Effect'
+import * as Fiber from 'effect/Fiber'
 import * as Jwt from 'effect/jose/Jwt'
 import * as Layer from 'effect/Layer'
 import * as Option from 'effect/Option'
@@ -26,7 +27,6 @@ import {
   tokenUri,
 } from './fixtures/google-calendar.js'
 import { makeRecordingHttpClient } from './integration-http.js'
-import type { RecordingHttpResponse } from './integration-http.js'
 
 const timezone = IanaTimezone.make('America/New_York')
 
@@ -43,7 +43,7 @@ const summary = (event: CalendarEvent) =>
     : `${event.title} ${event.startDate}..${event.endDate} ${event.color ?? '-'}`
 
 const makeFeed = Effect.fn('test.makeFeed')(function* (
-  respond: (url: URL) => RecordingHttpResponse = googleResponse,
+  respond: (url: URL) => ReturnType<Parameters<typeof makeRecordingHttpClient>[0]> = googleResponse,
   calendarColor: Option.Option<string> = Option.none()
 ) {
   const serviceAccount = yield* makeServiceAccount
@@ -155,7 +155,7 @@ describe('CalendarFeedLive', () => {
     })
   )
 
-  it.effect('serves the last good copy when a refresh fails', () =>
+  it.effect('serves the last good copy when a refresh times out', () =>
     Effect.gen(function* () {
       let lists = 0
 
@@ -164,18 +164,21 @@ describe('CalendarFeedLive', () => {
           lists += 1
 
           if (lists > 1) {
-            return { status: 403, body: { error: { code: 403, message: 'Rate Limit Exceeded' } } }
+            return Effect.never
           }
         }
 
         return googleResponse(url)
       })
 
-      yield* feed.occurrences(range)
+      const fresh = yield* feed.occurrences(range)
       yield* TestClock.adjust('6 minutes')
-      const stale = yield* feed.occurrences(range)
+      const refresh = yield* feed.occurrences(range).pipe(Effect.forkChild)
+      yield* TestClock.adjust('10 seconds')
+      const stale = yield* Fiber.join(refresh)
 
-      assert.strictEqual(stale.length, 4)
+      assert.deepStrictEqual(stale, fresh)
+      assert.strictEqual(lists, 2)
     })
   )
 

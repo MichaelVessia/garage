@@ -13,8 +13,15 @@ import * as Str from 'effect/String'
 
 import type { ReadyTitle, ReadyToWatch } from '#shared'
 
-import { galleryCache, galleryClient, galleryOrigin, getGalleryImage } from '../integration-http/gallery.js'
+import {
+  galleryCache,
+  galleryClient,
+  galleryOrigin,
+  galleryTimeout,
+  getGalleryImage,
+} from '../integration-http/gallery.js'
 import type { GalleryError, GalleryImage } from '../integration-http/gallery.js'
+import { SeerrTimeout, TmdbTimeout } from '../upstream-timeouts.js'
 
 const AVAILABLE = 5
 const FEED_SIZE = 5
@@ -74,6 +81,8 @@ export class ReadyMediaFeed extends Context.Service<
     }
 
     const client = yield* HttpClient.HttpClient
+    const seerrTimeout = yield* SeerrTimeout
+    const tmdbTimeout = yield* TmdbTimeout
     const http = galleryClient({ client, baseUrl: origin.value, secret: key.value })
     const download = Effect.gen(function* () {
       const { results } = yield* http.get(REQUESTS_PATH, Requests)
@@ -123,7 +132,7 @@ export class ReadyMediaFeed extends Context.Service<
 
       return Arr.getSomes(entries)
     })
-    const feed = yield* galleryCache(download, '5 minutes')
+    const feed = yield* galleryCache(download.pipe(galleryTimeout(seerrTimeout)), '5 minutes')
 
     return ReadyMediaFeed.of({
       titles: feed.read.pipe(Effect.map(Arr.map(({ title }) => title)), Effect.withSpan('frame.seerr.titles')),
@@ -138,7 +147,7 @@ export class ReadyMediaFeed extends Context.Service<
                   getGalleryImage({
                     client,
                     request: HttpClientRequest.get(`https://image.tmdb.org/t/p/w185${path}`),
-                  }).pipe(Effect.asSome),
+                  }).pipe(galleryTimeout(tmdbTimeout), Effect.asSome),
               })
             )
           ),

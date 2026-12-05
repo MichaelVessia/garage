@@ -9,8 +9,15 @@ import * as Schema from 'effect/Schema'
 
 import { PhotoId } from '#shared'
 
-import { GalleryError, galleryCache, galleryClient, galleryOrigin } from '../integration-http/gallery.js'
+import {
+  GalleryError,
+  galleryCache,
+  galleryClient,
+  galleryOrigin,
+  galleryTimeout,
+} from '../integration-http/gallery.js'
 import type { GalleryImage } from '../integration-http/gallery.js'
+import { ImmichTimeout } from '../upstream-timeouts.js'
 
 const AssetPage = Schema.Struct({
   assets: Schema.Struct({
@@ -38,6 +45,8 @@ export class ImmichFeed extends Context.Service<
     }
 
     const client = yield* HttpClient.HttpClient
+    const timeout = yield* ImmichTimeout
+    const withinTimeout = galleryTimeout(timeout)
     const http = galleryClient({ client, baseUrl: origin.value, secret: key.value })
     const download = Effect.gen(function* () {
       const photos: Array<PhotoId> = []
@@ -64,7 +73,7 @@ export class ImmichFeed extends Context.Service<
         page += 1
       }
     })
-    const album = yield* galleryCache(download, '15 minutes')
+    const album = yield* galleryCache(download.pipe(withinTimeout), '15 minutes')
 
     return ImmichFeed.of({
       photos: album.read.pipe(Effect.withSpan('frame.immich.photos')),
@@ -72,7 +81,7 @@ export class ImmichFeed extends Context.Service<
         album.read.pipe(
           Effect.flatMap((ids) =>
             Arr.contains(ids, id)
-              ? http.preview(`/api/assets/${id}/thumbnail?size=preview`).pipe(Effect.asSome)
+              ? http.preview(`/api/assets/${id}/thumbnail?size=preview`).pipe(withinTimeout, Effect.asSome)
               : Effect.succeedNone
           ),
           Effect.withSpan('frame.immich.preview')

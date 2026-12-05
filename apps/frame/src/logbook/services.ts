@@ -22,6 +22,7 @@ import type { LogbookTaskCompletion } from '#shared'
 
 import { envInvalid } from '../errors.js'
 import { jsonClient } from '../integration-http/index.js'
+import { LogbookTimeout } from '../upstream-timeouts.js'
 
 class LogbookError extends Schema.TaggedError<LogbookError, { readonly brand: unique symbol }>()('LogbookError', {
   code: Schema.Literals(['LOGBOOK_UNREACHABLE', 'LOGBOOK_HTTP_ERROR', 'LOGBOOK_DECODE_ERROR']),
@@ -81,6 +82,7 @@ export class LogbookFeed extends Context.Service<
     )
     const client = yield* HttpClient.HttpClient
     const redactedNames = yield* Headers.CurrentRedactedNames
+    const timeout = yield* LogbookTimeout
 
     const applyAuth = (request: HttpClientRequest.HttpClientRequest) => {
       const accepted = HttpClientRequest.acceptJson(request)
@@ -109,17 +111,15 @@ export class LogbookFeed extends Context.Service<
         Effect.provideService(Headers.CurrentRedactedNames, [...redactedNames, ACCESS_ID, ACCESS_SECRET]),
         Effect.provideService(FetchHttpClient.RequestInit, { redirect: 'manual' }),
         Effect.timeoutOrElse({
-          duration: '10 seconds',
+          duration: timeout,
           orElse: () => Effect.fail(LogbookError.make({ code: 'LOGBOOK_UNREACHABLE' })),
         })
       )
 
     const lastGood = yield* Ref.make(Option.none<LogbookDue>())
-    const download = request(json.getJson('/frame/due', LogbookDue)).pipe(
-      Effect.map((report) => ({ ...report, assetOrigin })),
-      Effect.tap((report) => Ref.set(lastGood, Option.some(report)))
-    )
-    const cache = yield* Cache.makeWith((_key: 'due') => download, {
+    const download = json.getJson('/frame/due', LogbookDue).pipe(Effect.map((report) => ({ ...report, assetOrigin })))
+    const remember = (report: LogbookDue) => Ref.set(lastGood, Option.some(report))
+    const cache = yield* Cache.makeWith((_key: 'due') => request(download).pipe(Effect.tap(remember)), {
       capacity: 1,
       timeToLive: (exit) => (Exit.isSuccess(exit) ? REPORT_TTL : Duration.zero),
     })
@@ -129,40 +129,42 @@ export class LogbookFeed extends Context.Service<
     const completeUrl = `${Str.replace(/\/$/u, '')(Str.trim(baseUrl.value))}/v1/CompleteTask`
     const freshDue = Cache.get(cache, 'due')
 
+    const completeAndRefresh = ({ assetId, scheduleId, commandId }: LogbookTaskCompletion) =>
+      request(
+        Effect.gen(function* () {
+          const post = HttpClientRequest.post(completeUrl).pipe(
+            HttpClientRequest.bodyJsonUnsafe({
+              target: assetId,
+              commandId,
+              input: { scheduleId, performedBy: 'diy' },
+            }),
+            applyAuth
+          )
+          const response = yield* json.execute(post)
+          const { stream, version } = yield* HttpClientResponse.schemaBodyJson(CompletionReceipt)(response).pipe(
+            Effect.tapError(() => Effect.logDebug('Invalid Logbook completion response')),
+            Effect.mapError(() => LogbookError.make({ code: 'LOGBOOK_DECODE_ERROR' }))
+          )
+
+          yield* json.getJson('/v1/HomeCatalog/home', Schema.Unknown, [
+            ['stream', stream],
+            ['version', version],
+          ])
+
+          return yield* download
+        })
+      )
+
     return LogbookFeed.of({
-      complete: ({ assetId, scheduleId, commandId }) =>
+      complete: (completion) =>
         reportLock
           .withPermit(
             Effect.gen(function* () {
               yield* Cache.invalidate(cache, 'due')
-              const post = HttpClientRequest.post(completeUrl).pipe(
-                HttpClientRequest.bodyJsonUnsafe({
-                  target: assetId,
-                  commandId,
-                  input: { scheduleId, performedBy: 'diy' },
-                }),
-                applyAuth
-              )
-              const { stream, version } = yield* request(
-                json.execute(post).pipe(
-                  Effect.flatMap((response) =>
-                    HttpClientResponse.schemaBodyJson(CompletionReceipt)(response).pipe(
-                      Effect.tapError(() => Effect.logDebug('Invalid Logbook completion response')),
-                      Effect.mapError(() => LogbookError.make({ code: 'LOGBOOK_DECODE_ERROR' }))
-                    )
-                  )
-                )
-              )
-
-              // The Frame endpoint reads HomeCatalog but has no receipt query of its own.
-              yield* request(
-                json.getJson('/v1/HomeCatalog/home', Schema.Unknown, [
-                  ['stream', stream],
-                  ['version', version],
-                ])
-              )
-
-              return yield* freshDue
+              const report = yield* completeAndRefresh(completion)
+              yield* remember(report)
+              yield* Cache.set(cache, 'due', report)
+              return report
             })
           )
           .pipe(Effect.withSpan('frame.logbook.complete')),

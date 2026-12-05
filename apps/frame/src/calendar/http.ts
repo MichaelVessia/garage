@@ -28,6 +28,7 @@ import type { CalendarEvent } from '#shared'
 import { calendarDecodeError, calendarHttpError, calendarUnreachable, envInvalid } from '../errors.js'
 import type { CalendarError } from '../errors.js'
 import { FrameTimezone } from '../settings.js'
+import { CalendarTimeout } from '../upstream-timeouts.js'
 import { labelColors, listWindow, toOccurrences } from './google.js'
 import { CalendarConfig, CalendarFeed } from './services.js'
 import type { InstantRange } from './services.js'
@@ -110,6 +111,7 @@ export const CalendarFeedLive: Layer.Layer<
     const { timezone } = yield* FrameTimezone
     const client = yield* HttpClient.HttpClient
     const signature = yield* Signature.Signature
+    const timeout = yield* CalendarTimeout
 
     const signingKey = yield* Jwk.importPkcs8(serviceAccount.privateKey, 'RS256').pipe(
       Effect.mapError(() =>
@@ -212,6 +214,10 @@ export const CalendarFeedLive: Layer.Layer<
         }
 
         return yield* download(range).pipe(
+          Effect.timeoutOrElse({
+            duration: timeout,
+            orElse: () => Effect.fail(calendarUnreachable({ message: 'Google Calendar request timed out' })),
+          }),
           Effect.tap((events) =>
             Ref.update(windows, (current) =>
               HashMap.set(

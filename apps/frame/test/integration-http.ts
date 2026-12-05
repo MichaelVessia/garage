@@ -42,13 +42,21 @@ const toWebResponse = (response: RecordingHttpResponse): Response => {
 }
 
 export const makeRecordingHttpClient = Effect.fn('integrationHttp.makeRecordingHttpClient')(function* (
-  respond: (method: string, url: URL, request: HttpClientRequest.HttpClientRequest) => RecordingHttpResponse
+  respond: (
+    method: string,
+    url: URL,
+    request: HttpClientRequest.HttpClientRequest
+  ) => RecordingHttpResponse | Effect.Effect<RecordingHttpResponse>
 ) {
   const requests = yield* Ref.make<ReadonlyArray<RecordedHttpRequest>>([])
 
   const client = HttpClient.make((request, url) =>
     Ref.update(requests, (records) => [...records, { method: request.method, url: url.toString(), raw: request }]).pipe(
-      Effect.map(() => HttpClientResponse.fromWeb(request, toWebResponse(respond(request.method, url, request))))
+      Effect.flatMap(() => {
+        const response = respond(request.method, url, request)
+        return Effect.isEffect(response) ? response : Effect.succeed(response)
+      }),
+      Effect.map((response) => HttpClientResponse.fromWeb(request, toWebResponse(response)))
     )
   )
 

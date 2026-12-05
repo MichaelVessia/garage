@@ -21,6 +21,7 @@ import { homeAssistantDecodeError, homeAssistantHttpError, homeAssistantUnreacha
 import type { HomeAssistantError } from '../errors.js'
 import { jsonClient } from '../integration-http/index.js'
 import { FrameTimezone } from '../settings.js'
+import { HomeAssistantTimeout } from '../upstream-timeouts.js'
 import {
   EntityStateResponse,
   ForecastServiceResponse,
@@ -78,7 +79,13 @@ export const HomeAssistantApiLive = Layer.effect(
     const config = yield* HomeAssistantConfig
     const { timezone } = yield* FrameTimezone
     const client = yield* HttpClient.HttpClient
+    const timeout = yield* HomeAssistantTimeout
     const baseUrl = normalizeBaseUrl(config.url)
+
+    const withinTimeout = Effect.timeoutOrElse({
+      duration: timeout,
+      orElse: () => Effect.fail(homeAssistantUnreachable({ message: 'Home Assistant request timed out' })),
+    })
 
     const authorize = (request: HttpClientRequest.HttpClientRequest) =>
       request.pipe(HttpClientRequest.bearerToken(Redacted.value(config.token)), HttpClientRequest.acceptJson)
@@ -93,6 +100,16 @@ export const HomeAssistantApiLive = Layer.effect(
         decodeError: ({ message }) => homeAssistantDecodeError({ message }),
       },
     })
+
+    const writeService = (domain: string, service: string, body: unknown) =>
+      http
+        .execute(
+          HttpClientRequest.post(`${baseUrl}/api/services/${domain}/${service}`).pipe(
+            authorize,
+            HttpClientRequest.bodyJsonUnsafe(body)
+          )
+        )
+        .pipe(withinTimeout, Effect.asVoid)
 
     const callService = <A, I, RD, RE>(
       domain: string,
@@ -200,12 +217,7 @@ export const HomeAssistantApiLive = Layer.effect(
         onFailure: (message) => Effect.fail(MediaActionRejected.make({ message })),
       })
 
-      yield* http.execute(
-        HttpClientRequest.post(`${baseUrl}/api/services/${call.domain}/${call.service}`).pipe(
-          authorize,
-          HttpClientRequest.bodyJsonUnsafe(call.data)
-        )
-      )
+      yield* writeService(call.domain, call.service, call.data)
     })
 
     const mediaArtwork = Effect.fn('frame.homeAssistant.mediaArtwork')(function* (entityId: string) {
@@ -219,20 +231,26 @@ export const HomeAssistantApiLive = Layer.effect(
         return Option.none()
       }
 
-      const response = yield* http.execute(
-        HttpClientRequest.get(`${baseUrl}${path.value}`).pipe(
-          HttpClientRequest.bearerToken(Redacted.value(config.token))
+      return yield* http
+        .execute(
+          HttpClientRequest.get(`${baseUrl}${path.value}`).pipe(
+            HttpClientRequest.bearerToken(Redacted.value(config.token))
+          )
         )
-      )
-
-      const bytes = yield* response.arrayBuffer.pipe(
-        Effect.mapError(() => homeAssistantDecodeError({ message: 'Artwork could not be read' }))
-      )
-
-      return Option.some({
-        bytes: new Uint8Array(bytes),
-        contentType: response.headers['content-type'] ?? 'image/jpeg',
-      })
+        .pipe(
+          Effect.flatMap((response) =>
+            response.arrayBuffer.pipe(
+              Effect.mapBoth({
+                onFailure: () => homeAssistantDecodeError({ message: 'Artwork could not be read' }),
+                onSuccess: (bytes) =>
+                  Option.some({
+                    bytes: new Uint8Array(bytes),
+                    contentType: response.headers['content-type'] ?? 'image/jpeg',
+                  }),
+              })
+            )
+          )
+        )
     })
 
     const forecastEntries = (type: 'daily' | 'hourly') =>
@@ -242,12 +260,15 @@ export const HomeAssistantApiLive = Layer.effect(
       )
 
     const weather = Effect.fn('frame.homeAssistant.weather')(function* () {
-      const [current, daily, hourly] = yield* Effect.all(
+      const [[current, daily], hourly] = yield* Effect.all(
         [
-          http.getJson(`/api/states/${config.weatherEntity}`, WeatherStateResponse),
-          forecastEntries('daily'),
+          Effect.all(
+            [http.getJson(`/api/states/${config.weatherEntity}`, WeatherStateResponse), forecastEntries('daily')],
+            { concurrency: 2 }
+          ).pipe(withinTimeout),
           // Some weather integrations offer no hourly forecast; the frame then shows the daily one alone.
           forecastEntries('hourly').pipe(
+            withinTimeout,
             Effect.catch((error) => Effect.logDebug('Hourly forecast unavailable', error.code).pipe(Effect.as([])))
           ),
         ],
@@ -280,29 +301,19 @@ export const HomeAssistantApiLive = Layer.effect(
 
     return HomeAssistantApi.of({
       weather: weather(),
-      shoppingItems: shoppingItems(),
-      media: media(),
+      shoppingItems: shoppingItems().pipe(withinTimeout),
+      media: media().pipe(withinTimeout),
       runMediaAction,
-      mediaArtwork,
+      mediaArtwork: (entityId) => mediaArtwork(entityId).pipe(withinTimeout),
       addShoppingItem: Effect.fn('frame.homeAssistant.addShoppingItem')(function* (addition: ShoppingItemAddition) {
-        yield* http.execute(
-          HttpClientRequest.post(`${baseUrl}/api/services/todo/add_item`).pipe(
-            authorize,
-            HttpClientRequest.bodyJsonUnsafe({ entity_id: config.shoppingEntity, item: addition.summary })
-          )
-        )
+        yield* writeService('todo', 'add_item', { entity_id: config.shoppingEntity, item: addition.summary })
       }),
       updateShoppingItem: Effect.fn('frame.homeAssistant.updateShoppingItem')(function* (update: ShoppingItemUpdate) {
-        yield* http.execute(
-          HttpClientRequest.post(`${baseUrl}/api/services/todo/update_item`).pipe(
-            authorize,
-            HttpClientRequest.bodyJsonUnsafe({
-              entity_id: config.shoppingEntity,
-              item: update.uid,
-              status: update.status,
-            })
-          )
-        )
+        yield* writeService('todo', 'update_item', {
+          entity_id: config.shoppingEntity,
+          item: update.uid,
+          status: update.status,
+        })
       }),
     })
   })

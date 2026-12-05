@@ -1,7 +1,10 @@
 import { assert, describe, it } from '@effect/vitest'
 import * as Arr from 'effect/Array'
 import * as ConfigProvider from 'effect/ConfigProvider'
+import * as Deferred from 'effect/Deferred'
+import * as Duration from 'effect/Duration'
 import * as Effect from 'effect/Effect'
+import * as Fiber from 'effect/Fiber'
 import * as Layer from 'effect/Layer'
 import * as Predicate from 'effect/Predicate'
 import * as Ref from 'effect/Ref'
@@ -11,6 +14,7 @@ import * as TestClock from 'effect/testing/TestClock'
 import { CalendarDate } from '#shared'
 
 import { LogbookFeed } from '../src/logbook/services.js'
+import { LogbookTimeout } from '../src/upstream-timeouts.js'
 import { makeRecordingHttpClient } from './integration-http.js'
 
 const env = {
@@ -51,14 +55,16 @@ const receipt = { reply: null, stream: 'Asset/bicycle', version: 12 }
 
 const makeFeed = Effect.fnUntraced(function* (
   config: Record<string, string>,
-  respond: Parameters<typeof makeRecordingHttpClient>[0]
+  respond: Parameters<typeof makeRecordingHttpClient>[0],
+  timeout?: Duration.Duration
 ) {
   const { layer, requests } = yield* makeRecordingHttpClient(respond)
   const feed = yield* LogbookFeed.pipe(
     Effect.provide(
       LogbookFeed.layer.pipe(
         Layer.provide(layer),
-        Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: config })))
+        Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: config }))),
+        Layer.provide(timeout === undefined ? Layer.empty : Layer.succeed(LogbookTimeout, timeout))
       )
     )
   )
@@ -67,6 +73,77 @@ const makeFeed = Effect.fnUntraced(function* (
 })
 
 describe('LogbookFeed', () => {
+  it.effect(
+    'fails a cold due read at the configured timeout and serves the last good report after a refresh timeout',
+    () =>
+      Effect.gen(function* () {
+        const reachable = yield* Ref.make(false)
+        const { feed, requests } = yield* makeFeed(
+          env,
+          () =>
+            Ref.get(reachable).pipe(
+              Effect.flatMap((online) => (online ? Effect.succeed({ status: 200, body: report }) : Effect.never))
+            ),
+          Duration.seconds(2)
+        )
+
+        const finished = yield* Deferred.make<void>()
+        const cold = yield* feed.due.pipe(
+          Effect.flip,
+          Effect.ensuring(Deferred.succeed(finished, undefined)),
+          Effect.forkChild
+        )
+        yield* TestClock.adjust('1 second')
+        const timedOut = yield* Deferred.isDone(finished)
+        assert.isFalse(timedOut)
+        yield* TestClock.adjust('1 second')
+        const error = yield* Fiber.join(cold)
+        assert.strictEqual(error._tag, 'LogbookError')
+        assert.strictEqual(error.code, 'LOGBOOK_UNREACHABLE')
+
+        yield* Ref.set(reachable, true)
+        const fresh = yield* feed.due
+        assert.deepStrictEqual(fresh, frameReport)
+
+        yield* TestClock.adjust('1 hour')
+        yield* Ref.set(reachable, false)
+        const refresh = yield* feed.due.pipe(Effect.forkChild)
+        yield* TestClock.adjust('2 seconds')
+        const stale = yield* Fiber.join(refresh)
+        assert.deepStrictEqual(stale, frameReport)
+        const recorded = yield* Ref.get(requests)
+        assert.lengthOf(recorded, 3)
+      })
+  )
+
+  it.effect('uses one completion timeout for the write and projection even with a cached report', () =>
+    Effect.gen(function* () {
+      const { feed, requests } = yield* makeFeed(
+        env,
+        (method, url) => {
+          if (method === 'POST') {
+            return Effect.succeed({ status: 200, body: receipt }).pipe(Effect.delay('1 second'))
+          }
+          return url.pathname === '/frame/due' ? { status: 200, body: report } : Effect.never
+        },
+        Duration.seconds(2)
+      )
+      const fresh = yield* feed.due
+      assert.deepStrictEqual(fresh, frameReport)
+
+      const write = yield* feed.complete(completion).pipe(Effect.flip, Effect.forkChild)
+      yield* TestClock.adjust('2 seconds')
+      const error = yield* Fiber.join(write)
+      assert.strictEqual(error._tag, 'LogbookError')
+      assert.strictEqual(error.code, 'LOGBOOK_UNREACHABLE')
+      const recorded = yield* Ref.get(requests)
+      assert.deepStrictEqual(
+        Arr.map(recorded, ({ method, url }) => `${method} ${new URL(url).pathname}`),
+        ['GET /frame/due', 'POST /v1/CompleteTask', 'GET /v1/HomeCatalog/home']
+      )
+    })
+  )
+
   it.effect('returns an empty report without a request when the URL is unset', () =>
     Effect.gen(function* () {
       const { feed, requests } = yield* makeFeed({}, () => ({ status: 500 }))

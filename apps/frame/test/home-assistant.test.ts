@@ -1,7 +1,9 @@
 import { assert, describe, it } from '@effect/vitest'
 import * as Arr from 'effect/Array'
 import * as DateTime from 'effect/DateTime'
+import * as Duration from 'effect/Duration'
 import * as Effect from 'effect/Effect'
+import * as Fiber from 'effect/Fiber'
 import type * as HttpClientRequest from 'effect/http/HttpClientRequest'
 import * as Layer from 'effect/Layer'
 import * as Option from 'effect/Option'
@@ -11,6 +13,7 @@ import * as Ref from 'effect/Ref'
 import * as Result from 'effect/Result'
 import * as Schema from 'effect/Schema'
 import * as Str from 'effect/String'
+import * as TestClock from 'effect/testing/TestClock'
 
 import {
   CalendarDate,
@@ -27,6 +30,7 @@ import { parseMediaSlots, parseQuickPlay } from '../src/home-assistant/media.js'
 import type { MediaConfig } from '../src/home-assistant/media.js'
 import { HomeAssistantApi, HomeAssistantConfig } from '../src/home-assistant/services.js'
 import { FrameTimezone } from '../src/settings.js'
+import { HomeAssistantTimeout } from '../src/upstream-timeouts.js'
 import { presetId, presetJson, presetMediaId, presetScript } from './fixtures/music-presets.js'
 import { makeRecordingHttpClient } from './integration-http.js'
 
@@ -119,6 +123,44 @@ const forecastResponse = (forecast: ForecastServiceResponse['service_response'][
 })
 
 describe('HomeAssistantApiLive', () => {
+  it.effect('fails media and shopping writes with an unreachable error at the configured timeout', () =>
+    Effect.gen(function* () {
+      const fake = yield* makeRecordingHttpClient(() => Effect.never)
+      const api = yield* HomeAssistantApi.pipe(
+        Effect.provide(
+          HomeAssistantApiLive.pipe(
+            Layer.provide(
+              Layer.mergeAll(ConfigLayer, fake.layer, Layer.succeed(HomeAssistantTimeout, Duration.seconds(2)))
+            )
+          )
+        )
+      )
+
+      const writes = [
+        api.runMediaAction(MediaAction.cases.ZoneOn.make({ entityId: 'switch.zone_a' })),
+        api.addShoppingItem(ShoppingItemAddition.make({ summary: 'Bread' })),
+        api.updateShoppingItem(ShoppingItemUpdate.make({ uid: 'a1', status: 'completed' })),
+      ]
+      yield* Effect.forEach(
+        writes,
+        (write) =>
+          Effect.gen(function* () {
+            const fiber = yield* write.pipe(Effect.flip, Effect.forkChild)
+            yield* TestClock.adjust('2 seconds')
+            const error = yield* Fiber.join(fiber)
+            assert.strictEqual(error._tag, 'HomeAssistantUnreachableError')
+          }),
+        { concurrency: 1, discard: true }
+      )
+
+      const requests = yield* Ref.get(fake.requests)
+      assert.deepStrictEqual(
+        Arr.map(requests, ({ method, url }) => `${method} ${new URL(url).pathname}`),
+        ['POST /api/services/switch/turn_on', 'POST /api/services/todo/add_item', 'POST /api/services/todo/update_item']
+      )
+    })
+  )
+
   it.effect('reads current weather with its details and the hourly and daily forecasts', () =>
     Effect.gen(function* () {
       const fake = yield* makeRecordingHttpClient((method, _url, request) => {

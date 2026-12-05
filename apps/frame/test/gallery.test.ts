@@ -3,6 +3,7 @@ import * as Arr from 'effect/Array'
 import * as ConfigProvider from 'effect/ConfigProvider'
 import * as DateTime from 'effect/DateTime'
 import * as Effect from 'effect/Effect'
+import * as Fiber from 'effect/Fiber'
 import * as HttpClient from 'effect/http/HttpClient'
 import * as HttpClientResponse from 'effect/http/HttpClientResponse'
 import * as Layer from 'effect/Layer'
@@ -41,12 +42,12 @@ describe('gallery adapters', () => {
     })
   )
 
-  it.effect('loads only images from each album page and keeps the last good list on failure', () =>
+  it.effect('loads only images from each album page and keeps the last good list on timeout', () =>
     Effect.gen(function* () {
       let pages = 0
       let offline = false
       const upstream = HttpClient.make((request, url) =>
-        Effect.sync(() => {
+        Effect.gen(function* () {
           assert.strictEqual(request.headers['x-api-key'], galleryConfig.IMMICH_API_KEY)
           const body = request.body
           if (url.pathname === '/api/search/metadata' && P.isTagged(body, 'Uint8Array')) {
@@ -54,9 +55,10 @@ describe('gallery adapters', () => {
             assert.include(new TextDecoder().decode(body.body), `"albumIds":["${album}"]`)
             assert.include(new TextDecoder().decode(body.body), '"type":"IMAGE"')
             pages += 1
-            const response = offline
-              ? Option.some(new Response('unavailable', { status: 503 }))
-              : galleryResponse({ url, page: pages })
+            if (offline) {
+              return yield* Effect.never
+            }
+            const response = galleryResponse({ url, page: pages })
             if (Option.isSome(response)) {
               return HttpClientResponse.fromWeb(request, response.value)
             }
@@ -90,7 +92,9 @@ describe('gallery adapters', () => {
 
       offline = true
       yield* TestClock.adjust('16 minutes')
-      const lastGoodPhotos = yield* feed.photos
+      const refresh = yield* feed.photos.pipe(Effect.forkChild)
+      yield* TestClock.adjust('10 seconds')
+      const lastGoodPhotos = yield* Fiber.join(refresh)
       assert.deepStrictEqual(lastGoodPhotos, [photo, otherPhoto])
       assert.strictEqual(pages, 3)
     })
@@ -103,7 +107,7 @@ describe('gallery adapters', () => {
       let oversized = false
       const details: Array<string> = []
       const upstream = HttpClient.make((request, url) =>
-        Effect.sync(() => {
+        Effect.gen(function* () {
           if (url.hostname === 'image.tmdb.org') {
             assert.isUndefined(request.headers['x-api-key'])
             if (oversized) {
@@ -121,7 +125,7 @@ describe('gallery adapters', () => {
               assert.strictEqual(url.searchParams.get('sort'), 'modified')
               requests += 1
               if (offline) {
-                return HttpClientResponse.fromWeb(request, new Response('unavailable', { status: 503 }))
+                return yield* Effect.never
               }
             } else {
               details.push(url.pathname)
@@ -167,7 +171,9 @@ describe('gallery adapters', () => {
 
       offline = true
       yield* TestClock.adjust('6 minutes')
-      const lastGoodTitles = yield* feed.titles
+      const refresh = yield* feed.titles.pipe(Effect.forkChild)
+      yield* TestClock.adjust('10 seconds')
+      const lastGoodTitles = yield* Fiber.join(refresh)
       assert.deepStrictEqual(lastGoodTitles, titles)
       assert.strictEqual(requests, 2)
     })
