@@ -11,6 +11,7 @@ result
 docs/superpowers/
 docs/plans/
 .scratch/
+.audit/
 .agent_sources/
 .claude/*
 !.claude/settings.json
