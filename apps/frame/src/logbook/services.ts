@@ -128,31 +128,35 @@ export class LogbookFeed extends Context.Service<
     const completeUrl = `${Str.replace(/\/$/u, '')(Str.trim(baseUrl.value))}/v1/CompleteTask`
     const freshDue = Cache.get(cache, 'due')
 
-    const completeAndRefresh = ({ assetId, scheduleId, commandId }: LogbookTaskCompletion) =>
-      request(
-        Effect.gen(function* () {
-          const post = HttpClientRequest.post(completeUrl).pipe(
-            HttpClientRequest.bodyJsonUnsafe({
-              target: assetId,
-              commandId,
-              input: { scheduleId, performedBy: 'diy' },
-            }),
-            applyAuth
-          )
-          const response = yield* json.execute(post)
-          const { stream, version } = yield* HttpClientResponse.schemaBodyJson(CompletionReceipt)(response).pipe(
-            Effect.tapError(() => Effect.logDebug('Invalid Logbook completion response')),
-            Effect.mapError(() => LogbookError.make({ code: 'LOGBOOK_DECODE_ERROR' }))
-          )
-
-          yield* json.getJson('/v1/HomeCatalog/home', Schema.Unknown, [
-            ['stream', stream],
-            ['version', version],
-          ])
-
-          return yield* download
-        })
+    const completeAndRefresh = Effect.fnUntraced(function* ({ assetId, scheduleId, commandId }: LogbookTaskCompletion) {
+      const post = HttpClientRequest.post(completeUrl).pipe(
+        HttpClientRequest.bodyJsonUnsafe({
+          target: assetId,
+          commandId,
+          input: { scheduleId, performedBy: 'diy' },
+        }),
+        applyAuth
       )
+      const { stream, version } = yield* request(
+        json.execute(post).pipe(
+          Effect.flatMap((response) =>
+            HttpClientResponse.schemaBodyJson(CompletionReceipt)(response).pipe(
+              Effect.tapError(() => Effect.logDebug('Invalid Logbook completion response')),
+              Effect.mapError(() => LogbookError.make({ code: 'LOGBOOK_DECODE_ERROR' }))
+            )
+          )
+        )
+      )
+
+      yield* request(
+        json.getJson('/v1/HomeCatalog/home', Schema.Unknown, [
+          ['stream', stream],
+          ['version', version],
+        ])
+      )
+
+      return yield* request(download)
+    })
 
     return LogbookFeed.of({
       complete: (completion) =>

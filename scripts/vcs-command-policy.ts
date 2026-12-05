@@ -179,9 +179,6 @@ function bypassesGitHooks(args: ReadonlyArray<string>): boolean {
       offset += 1
       continue
     }
-    if (/^-[a-z]+mn$/u.test(arg)) {
-      return true
-    }
     if (/^-[^-]/u.test(arg)) {
       for (const [index, option] of Array.from(Str.slice(1)(arg)).entries()) {
         if (option === 'n') {
@@ -197,6 +194,29 @@ function bypassesGitHooks(args: ReadonlyArray<string>): boolean {
   return false
 }
 
+const envOptionsWithValue = HashSet.fromIterable(['-u', '--unset', '-C', '--chdir', '-S', '--split-string'])
+const bunxOptionsWithValue = HashSet.fromIterable(['-p', '--package', '--cwd'])
+const npxOptionsWithValue = HashSet.fromIterable(['-p', '--package', '-c', '--call', '--userconfig'])
+const bunOptionsWithValue = HashSet.fromIterable(['--cwd', '-c', '--config', '--env-file', '--preload', '-r'])
+
+function stripWrapperOptions(
+  args: ReadonlyArray<string>,
+  optionsWithValue: HashSet.HashSet<string>
+): ReadonlyArray<string> {
+  let index = 0
+  while (index < args.length) {
+    const arg = args[index] ?? ''
+    if (arg === '--') {
+      return args.slice(index + 1)
+    }
+    if (!Str.startsWith('-')(arg)) {
+      return args.slice(index)
+    }
+    index += HashSet.has(optionsWithValue, arg) ? 2 : 1
+  }
+  return []
+}
+
 function bypassesHooks(words: ReadonlyArray<string>): boolean {
   const [first, ...args] = words
   if (first === undefined) {
@@ -209,14 +229,23 @@ function bypassesHooks(words: ReadonlyArray<string>): boolean {
   const executable = Str.split('/')(first).at(-1)
   switch (executable) {
     case 'env':
-      return bypassesHooks(Arr.filter(args, (arg) => arg !== '-i' && arg !== '--ignore-environment' && arg !== '--'))
+      return bypassesHooks(stripWrapperOptions(args, envOptionsWithValue))
     case 'bunx':
+      return bypassesHooks(stripWrapperOptions(args, bunxOptionsWithValue))
     case 'npx':
+      return bypassesHooks(stripWrapperOptions(args, npxOptionsWithValue))
     case 'command':
+      return bypassesHooks(stripWrapperOptions(args, HashSet.empty()))
     case 'exec':
-      return bypassesHooks(args[0] === '--' ? args.slice(1) : args)
-    case 'bun':
-      return (args[0] === 'x' || args[0] === 'run') && bypassesHooks(args.slice(1))
+      return bypassesHooks(stripWrapperOptions(args, HashSet.fromIterable(['-a'])))
+    case 'bun': {
+      const rest = stripWrapperOptions(args, bunOptionsWithValue)
+      return (rest[0] === 'x' || rest[0] === 'run') && bypassesHooks(rest.slice(1))
+    }
+    case 'eval': {
+      const script = Arr.join(args[0] === '--' ? args.slice(1) : args, ' ')
+      return Option.isSome(applyCommandPolicy(script))
+    }
     case 'export':
     case 'declare':
     case 'readonly':

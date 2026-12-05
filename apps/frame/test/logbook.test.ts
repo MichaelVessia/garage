@@ -116,7 +116,7 @@ describe('LogbookFeed', () => {
       })
   )
 
-  it.effect('uses one completion timeout for the write and projection even with a cached report', () =>
+  it.effect('applies the configured timeout per completion request without falling back to cache', () =>
     Effect.gen(function* () {
       const { feed, requests } = yield* makeFeed(
         env,
@@ -131,8 +131,14 @@ describe('LogbookFeed', () => {
       const fresh = yield* feed.due
       assert.deepStrictEqual(fresh, frameReport)
 
-      const write = yield* feed.complete(completion).pipe(Effect.flip, Effect.forkChild)
+      const finished = yield* Deferred.make<void>()
+      const write = yield* feed
+        .complete(completion)
+        .pipe(Effect.flip, Effect.ensuring(Deferred.succeed(finished, undefined)), Effect.forkChild)
       yield* TestClock.adjust('2 seconds')
+      const done = yield* Deferred.isDone(finished)
+      assert.isFalse(done)
+      yield* TestClock.adjust('1 second')
       const error = yield* Fiber.join(write)
       assert.strictEqual(error._tag, 'LogbookError')
       assert.strictEqual(error.code, 'LOGBOOK_UNREACHABLE')

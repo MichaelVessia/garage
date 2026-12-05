@@ -26,14 +26,26 @@ it.prop(
     assert.deepEqual(computeNextDue(cadence, reference, meter), { nextDueOn, nextDueMeter })
     assert.deepEqual(computeNextDue(cadence, reference), { nextDueOn })
 
-    const due = { nextDueOn, nextDueMeter, withinDays: window, withinMeter: window }
-    assert.strictEqual(computeDueStatus({ ...due, nowDate: asDate(day + days - window), currentMeter: 0 }), 'due_soon')
-    assert.strictEqual(computeDueStatus({ ...due, nowDate: nextDueOn, currentMeter: nextDueMeter + 0.25 }), 'overdue')
+    const dateDue = { nextDueOn, withinDays: window, withinMeter: window }
+    assert.strictEqual(computeDueStatus({ ...dateDue, nowDate: asDate(day + days - window - 1) }), 'ok')
+    assert.strictEqual(computeDueStatus({ ...dateDue, nowDate: asDate(day + days - window) }), 'due_soon')
+    assert.strictEqual(computeDueStatus({ ...dateDue, nowDate: nextDueOn }), 'due_soon')
+    assert.strictEqual(computeDueStatus({ ...dateDue, nowDate: asDate(day + days + 1) }), 'overdue')
+
+    const meterDue = { nextDueMeter, withinDays: window, withinMeter: window }
     assert.strictEqual(
-      computeDueStatus({ ...due, nowDate: asDate(day + days + 1), currentMeter: nextDueMeter }),
+      computeDueStatus({ ...meterDue, nowDate: reference, currentMeter: nextDueMeter - window - 0.25 }),
+      'ok'
+    )
+    assert.strictEqual(
+      computeDueStatus({ ...meterDue, nowDate: reference, currentMeter: nextDueMeter - window }),
+      'due_soon'
+    )
+    assert.strictEqual(computeDueStatus({ ...meterDue, nowDate: reference, currentMeter: nextDueMeter }), 'due_soon')
+    assert.strictEqual(
+      computeDueStatus({ ...meterDue, nowDate: reference, currentMeter: nextDueMeter + 0.25 }),
       'overdue'
     )
-    assert.strictEqual(computeDueStatus({ ...due, nowDate: asDate(day + days - window - 1) }), 'ok')
   },
   { arbitrary: { runs: 75 } }
 )
