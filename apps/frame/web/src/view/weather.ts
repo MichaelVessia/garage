@@ -71,28 +71,42 @@ const viewForecastDay = (h: H, day: ForecastDay) =>
   h.li(
     [h.Key(day.date), h.Class(`fc-day ${toneClass(day.condition)}`)],
     [
+      h.span([h.Class('fc-name')], [weekdayShort(day.date)]),
+      icon(h, conditionIcon(day.condition), 'fc-icon wx-glyph'),
+      h.span([h.Class('fc-rain num')], rainChance(day)),
       h.span(
-        [h.Class('fc-head')],
+        [h.Class('fc-temp num')],
         [
-          h.span([h.Class('fc-name')], [weekdayShort(day.date)]),
-          ...Arr.map(rainChance(day), (chance) => h.span([h.Class('fc-rain num')], [chance])),
-        ]
-      ),
-      h.span(
-        [h.Class('fc-body')],
-        [
-          icon(h, conditionIcon(day.condition), 'fc-icon wx-glyph'),
-          h.span(
-            [h.Class('fc-temp num')],
-            [
-              h.b([], [degrees(Option.fromNullishOr(day.high))]),
-              h.span([h.Class('fc-low')], [degrees(Option.fromNullishOr(day.low))]),
-            ]
-          ),
+          h.b([], [degrees(Option.fromNullishOr(day.high))]),
+          h.span([h.Class('fc-low')], [degrees(Option.fromNullishOr(day.low))]),
         ]
       ),
     ]
   )
+
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
+
+const windLabel = (wind: Wind): string => {
+  const from = P.isNotNull(wind.bearing) ? `${COMPASS[Math.round(wind.bearing / 45) % 8] ?? ''} ` : ''
+
+  return Str.trim(`${from}${Math.round(wind.speed)} ${wind.unit}`)
+}
+
+const viewWeatherStats = (h: H, weather: Weather) => {
+  const stats = [
+    ...Arr.map(Arr.fromNullishOr(weather.feelsLike), (value) =>
+      h.span([h.Class('wx-stat num')], ['Feels ', h.b([], [degrees(Option.some(value))])])
+    ),
+    ...Arr.map(Arr.fromNullishOr(weather.wind), (wind) =>
+      h.span([h.Class('wx-stat num')], [h.b([], [windLabel(wind)])])
+    ),
+    ...Arr.map(Arr.fromNullishOr(weather.humidity), (value) =>
+      h.span([h.Class('wx-stat num')], [h.b([], [`${Math.round(value)}%`]), ' RH'])
+    ),
+  ]
+
+  return Arr.isReadonlyArrayNonEmpty(stats) ? [h.div([h.Class('wx-meta')], stats)] : []
+}
 
 export const viewWeather: {
   (model: Model): (h: H) => Html
@@ -114,9 +128,14 @@ export const viewWeather: {
           h.div(
             [h.Class(`wx-now ${toneClass(weather.condition)}`)],
             [
-              h.span([h.Class('wx-well')], [icon(h, conditionIcon(weather.condition), 'wx-icon wx-glyph')]),
-              h.span([h.Class('wx-temp num')], [degrees(Option.fromNullishOr(weather.temperature))]),
-              h.span(
+              h.div(
+                [h.Class('wx-hero')],
+                [
+                  h.span([h.Class('wx-well')], [icon(h, conditionIcon(weather.condition), 'wx-icon wx-glyph')]),
+                  h.span([h.Class('wx-temp num')], [degrees(Option.fromNullishOr(weather.temperature))]),
+                ]
+              ),
+              h.div(
                 [h.Class('wx-cond')],
                 [
                   h.span([h.Class('wx-label')], [conditionLabel(weather.condition)]),
@@ -132,25 +151,18 @@ export const viewWeather: {
                   ),
                 ]
               ),
+              ...viewWeatherStats(h, weather),
             ]
           ),
           h.ul(
             [h.Class('fc')],
-            Arr.map(Arr.take(Arr.drop(weather.forecast, 1), 4), (day) => viewForecastDay(h, day))
+            Arr.map(Arr.take(Arr.drop(weather.forecast, 1), 5), (day) => viewForecastDay(h, day))
           ),
         ]
       },
     })
   )
 )
-
-const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
-
-const windLabel = (wind: Wind): string => {
-  const from = P.isNotNull(wind.bearing) ? `${COMPASS[Math.round(wind.bearing / 45) % 8] ?? ''} ` : ''
-
-  return Str.trim(`${from}${Math.round(wind.speed)} ${wind.unit}`)
-}
 
 const viewFact = (h: H, label: string, value: string) =>
   h.div(

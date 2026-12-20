@@ -4,6 +4,7 @@ import * as Arr from 'effect/Array'
 import * as DateTime from 'effect/DateTime'
 import * as Option from 'effect/Option'
 import * as Schema from 'effect/Schema'
+import * as Str from 'effect/String'
 import { Scene } from 'foldkit'
 
 import { CalendarDate, IanaTimezone, TimedEvent, Weather } from '#shared'
@@ -49,6 +50,19 @@ const day = (date: string, condition: string, precipitationProbability?: number)
   low: 45,
   precipitationProbability: precipitationProbability ?? null,
 })
+
+const eventAt = (date: string, hour: string) =>
+  TimedEvent.make({
+    id: `${date}-${hour}`,
+    title: `Event ${date}-${hour}`,
+    location: null,
+    description: null,
+    color: null,
+    start: DateTime.makeUnsafe(`2026-11-${date}T${hour}:00:00Z`),
+    end: DateTime.makeUnsafe(`2026-11-${date}T${hour}:30:00Z`),
+  })
+
+const busyDay = (date: string) => Arr.map(['16', '17', '18', '19', '20', '21'], (hour) => eventAt(date, hour))
 
 const overdue: LogbookMaintenance = {
   assetId: 'bicycle',
@@ -115,6 +129,38 @@ describe('today screen', () => {
     expect(html).toContain('ic-accent')
     expect(html).toContain('90%')
     expect(html).not.toContain('20%')
+    expect(html).not.toContain('wx-meta')
+  })
+
+  it('shows the next five forecast days and only the available current weather stats', () => {
+    const weather = {
+      condition: 'sunny',
+      temperature: 58,
+      temperatureUnit: '°F',
+      feelsLike: 56,
+      humidity: 68.6,
+      wind: { speed: 9.4, unit: 'mph', bearing: 315 },
+      uvIndex: null,
+      hourly: [],
+      forecast: Arr.map(['02', '03', '04', '05', '06', '07', '08'], (date) => day(`2026-11-${date}`, 'sunny')),
+    }
+
+    const html = rendered({ ...ready, weather: { data: Option.some(Weather.make(weather)), failed: false } })
+    expect(Option.getOrNull(Str.match(/"fc-day":true/gu)(html))).toHaveLength(5)
+    expect(html).toMatch(/"Tue".*"Wed".*"Thu".*"Fri".*"Sat"/su)
+    expect(html).not.toContain('"Mon"')
+    expect(html).not.toContain('"Sun"')
+    expect(Option.getOrNull(Str.match(/"wx-stat":true/gu)(html))).toHaveLength(3)
+    expect(html).toMatch(/Feels .*56°.*NW 9 mph.*69%.* RH/su)
+
+    const partial = rendered({
+      ...ready,
+      weather: { data: Option.some(Weather.make({ ...weather, feelsLike: null, humidity: null })), failed: false },
+    })
+    expect(Option.getOrNull(Str.match(/"wx-stat":true/gu)(partial))).toHaveLength(1)
+    expect(partial).toContain('NW 9 mph')
+    expect(partial).not.toContain('Feels ')
+    expect(partial).not.toContain(' RH')
   })
 
   it('puts the shopping count on the rail instead of a Today card', () => {
@@ -129,26 +175,36 @@ describe('today screen', () => {
   })
 
   it('keeps the full calendar rows and leaves maintenance to the Logbook screen', () => {
-    const events = Arr.flatMap(['02', '03'], (date) =>
-      Arr.map(['16', '17', '18', '19', '20', '21'], (hour) =>
-        TimedEvent.make({
-          id: `${date}-${hour}`,
-          title: `Event ${date}-${hour}`,
-          location: null,
-          description: null,
-          color: null,
-          start: DateTime.makeUnsafe(`2026-11-${date}T${hour}:00:00Z`),
-          end: DateTime.makeUnsafe(`2026-11-${date}T${hour}:30:00Z`),
-        })
-      )
-    )
+    const events = Arr.flatMap(['02', '03'], busyDay)
     const busy: Model = { ...ready, upcoming: { data: Option.some(events), failed: false } }
     const withLogbook = update(busy, Message.SucceededFetchLogbookDue({ report, revision: 0 })).model
 
     const html = rendered(withLogbook)
-    expect(html).toMatch(/Event 02-19.*\+2 more.*Event 03-20.*\+1 more/su)
+    expect(html).toMatch(/Event 02-18.*\+3 more.*Event 03-18.*\+3 more/su)
+    expect(html).not.toContain('is-compact')
     expect(html).not.toContain('Upkeep')
     expect(html).not.toContain('Tune-up')
     expect(html).not.toContain('Parts warranty')
+  })
+
+  it('compacts Today after its last event and gives Tomorrow five rows', () => {
+    const events = [eventAt('02', '12'), ...busyDay('03')]
+    const html = rendered({ ...ready, upcoming: { data: Option.some(events), failed: false } })
+
+    expect(html).toContain('"t-today":true,"is-compact":true')
+    expect(html).not.toContain('"t-tomorrow":true,"is-compact":true')
+    expect(Option.getOrNull(Str.match(/Event 03-\d{2}/gu)(html))).toHaveLength(5)
+    expect(html).toMatch(/Nothing else today.*Event 03-20.*\+1 more/su)
+    expect(html).not.toContain('Event 03-21')
+  })
+
+  it('compacts an empty Tomorrow and gives Today five rows', () => {
+    const html = rendered({ ...ready, upcoming: { data: Option.some(busyDay('02')), failed: false } })
+
+    expect(html).toContain('"t-tomorrow":true,"is-compact":true')
+    expect(html).not.toContain('"t-today":true,"is-compact":true')
+    expect(Option.getOrNull(Str.match(/Event 02-\d{2}/gu)(html))).toHaveLength(5)
+    expect(html).toMatch(/Event 02-20.*\+1 more.*Nothing planned/su)
+    expect(html).not.toContain('Event 02-21')
   })
 })

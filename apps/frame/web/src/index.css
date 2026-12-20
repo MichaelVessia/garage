@@ -1,6 +1,6 @@
 /* Target: Android System WebView 106 at 1280 x 800. No nesting, :has(), color-mix(), oklch(), dvh,
-   or 4/8-digit hex colours. Grid: 104 px rail, then 12 columns of 72 px with 24 px gutters inside
-   24 px padding. Type: 16 label, 22 body, 30 title, plus the clocks. */
+   or 4/8-digit hex colours. The 104 px rail leaves a 1128 x 752 px area inside 24 px padding.
+   Today stacks the clock and agendas beside a full-height weather card. */
 @import '@fontsource-variable/figtree/wght.css';
 
 :root {
@@ -360,12 +360,12 @@ select.field {
 }
 
 .rail-icon {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
 }
 
 .rail-label {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -433,7 +433,7 @@ select.field {
 }
 
 .rail-clock b {
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 600;
 }
 
@@ -691,23 +691,35 @@ select.field {
 .today {
   height: 100%;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: 216px minmax(0, 1fr);
-  gap: var(--gap);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.t-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
 }
 
 .t-clock {
-  grid-column: 1 / 8;
+  flex: none;
+  height: 118px;
   position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .t-clock-button {
   width: 100%;
   height: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
 }
 
 .t-clock-button:active {
@@ -715,39 +727,51 @@ select.field {
 }
 
 .t-time {
-  font-size: 152px;
-  font-weight: 600;
-  line-height: 0.92;
+  font-size: 116px;
+  font-weight: 650;
+  line-height: 0.88;
   white-space: nowrap;
+  flex: none;
+  letter-spacing: -0.02em;
 }
 
 .t-meridiem {
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0;
-  margin-left: 12px;
+  margin-left: 8px;
   color: var(--ink-2);
 }
 
 .t-date {
-  margin-top: 16px;
-  font-size: 30px;
-  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.15;
   color: var(--ink-2);
+  text-align: right;
+}
+
+.t-clock.has-ready .t-date {
+  align-self: flex-start;
+  padding-top: 8px;
+  font-size: 24px;
+  line-height: 1.15;
 }
 
 .ready-pill {
   position: absolute;
   right: 0;
-  bottom: 0;
-  height: 44px;
-  border-radius: 22px;
+  bottom: 2px;
+  height: 42px;
+  border-radius: 21px;
   background: var(--sunken);
-  padding: 0 12px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 650;
 }
 
@@ -760,13 +784,166 @@ select.field {
   background: var(--line);
 }
 
-.t-weather {
-  grid-column: 8 / 13;
+.t-agenda {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 24px 20px;
+  gap: 16px;
+}
+
+.t-today,
+.t-tomorrow {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 22px;
+  overflow: hidden;
+}
+
+.t-today.is-compact,
+.t-tomorrow.is-compact {
+  flex: 0 0 auto;
+}
+
+.t-agenda-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  margin-inline: -14px;
+  padding-inline: 14px;
+  overflow-y: auto;
+}
+
+.t-agenda-body > * {
+  flex: none;
+}
+
+.t-today .card-title,
+.t-tomorrow .card-title {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.t-today .row {
+  grid-template-columns: 140px minmax(0, 1fr) auto;
+  column-gap: 14px;
+  padding: 10px 0;
+}
+
+.t-today .row.is-next,
+.t-today .row.is-coloured {
+  margin: 2px -14px;
+  padding: 10px 14px;
+}
+
+.t-today .row-time {
+  font-size: 27px;
+}
+
+.t-today .row-title {
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.18;
+}
+
+.t-today .row.is-next .row-title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.t-today .row-where {
+  font-size: 20px;
+}
+
+.t-today .badge {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: 20px;
+}
+
+.t-today .chip {
+  height: 44px;
+  padding: 0 18px;
+}
+
+.t-today .chip-text {
+  font-size: 23px;
+}
+
+.t-tomorrow .row {
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+  column-gap: 14px;
+  padding: 9px 0;
+}
+
+.t-tomorrow .row.is-next,
+.t-tomorrow .row.is-coloured {
+  margin: 2px -14px;
+  padding: 9px 14px;
+}
+
+.t-tomorrow .row-time {
+  font-size: 25px;
+}
+
+.t-tomorrow .row-title {
+  font-size: 27px;
+  font-weight: 650;
+  line-height: 1.18;
+}
+
+.t-tomorrow .row.is-next .row-title {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.t-tomorrow .row-where {
+  font-size: 19px;
+}
+
+.t-tomorrow .badge {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 19px;
+  font-size: 19px;
+}
+
+.t-tomorrow .chip {
+  height: 42px;
+  padding: 0 16px;
+}
+
+.t-tomorrow .chip-text {
+  font-size: 22px;
+}
+
+.t-today .notice,
+.t-tomorrow .notice {
+  font-size: 24px;
+}
+
+.t-today .more,
+.t-tomorrow .more {
+  height: 36px;
+  font-size: 21px;
+}
+
+/* ---------------------------------------------------------------- weather */
+.t-weather {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  overflow: hidden;
 }
 
 /* Weather tones: base draws the icon, accent its sun, rain, snow, or lightning strokes, and tint the
@@ -885,6 +1062,15 @@ select.field {
 
 .wx-now {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.wx-hero {
+  display: flex;
   align-items: center;
   gap: 16px;
 }
@@ -913,22 +1099,41 @@ select.field {
   letter-spacing: -0.02em;
 }
 
+.t-weather .wx-well {
+  width: 100px;
+  height: 100px;
+}
+
+.t-weather .wx-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.t-weather .wx-temp {
+  font-size: 98px;
+  font-weight: 650;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
 .wx-cond {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
   min-width: 0;
 }
 
 .wx-label {
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 27px;
+  font-weight: 650;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .wx-range {
-  font-size: 22px;
+  font-size: 25px;
   white-space: nowrap;
 }
 
@@ -936,58 +1141,83 @@ select.field {
   font-weight: 650;
 }
 
-.fc {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.wx-meta {
+  display: flex;
+  flex-wrap: nowrap;
   gap: 8px;
+  min-width: 0;
+}
+
+.wx-stat {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--sunken);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-stat b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.fc {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .fc-day {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 10px 8px;
+  flex: 1;
+  min-height: 0;
+  max-height: 132px;
+  display: grid;
+  grid-template-columns: 64px 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
   border-radius: var(--r-sm);
   background: var(--wx-tint);
 }
 
-.fc-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
 .fc-name {
-  font-size: 16px;
+  font-size: 25px;
   font-weight: 650;
-  color: var(--ink-2);
+  color: var(--ink);
 }
 
 .fc-rain {
-  font-size: 16px;
+  font-size: 21px;
   font-weight: 700;
   color: var(--wx-rain-ink);
+  margin-left: 0;
+}
+
+.wx-range .fc-rain {
   margin-left: 8px;
 }
 
-.fc-body {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .fc-icon {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   flex: none;
   stroke-width: 2.25;
 }
 
 .fc-temp {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-size: 22px;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 27px;
   line-height: 1.05;
 }
 
@@ -1001,72 +1231,6 @@ select.field {
 
 .wx-range .fc-low {
   margin-left: 10px;
-}
-
-.t-today {
-  grid-column: 1 / 8;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow: hidden;
-}
-
-.t-today .row {
-  grid-template-columns: 168px minmax(0, 1fr) auto;
-  padding: 18px 0;
-}
-
-.t-today .row.is-next,
-.t-today .row.is-coloured {
-  padding: 18px 16px;
-}
-
-.t-today .row-time,
-.t-today .row-title {
-  font-size: 30px;
-}
-
-.t-today .row.is-next .row-title {
-  font-size: 36px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.t-today .row-where {
-  font-size: 22px;
-}
-
-.t-today .badge {
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 22px;
-  font-size: 22px;
-}
-
-.t-tomorrow {
-  grid-column: 8 / 13;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow: hidden;
-}
-
-.t-tomorrow .row {
-  grid-template-columns: 112px minmax(0, 1fr);
-  padding: 12px 0;
-}
-
-.t-tomorrow .row.is-next,
-.t-tomorrow .row.is-coloured {
-  padding: 12px 16px;
-}
-
-.t-tomorrow .row.is-next {
-  grid-template-columns: 112px minmax(0, 1fr) auto;
-}
-
-.t-tomorrow .chip {
-  height: 40px;
 }
 
 /* ---------------------------------------------------------------- calendar */
@@ -1083,6 +1247,23 @@ select.field {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.cal-day .row {
+  grid-template-columns: 148px minmax(0, 1fr) auto;
+}
+
+.cal-day .row-time,
+.cal-day .row-title {
+  font-size: 28px;
+}
+
+.cal-day .row-where {
+  font-size: 20px;
+}
+
+.cal-day .chip-text {
+  font-size: 24px;
 }
 
 .cal-week {
@@ -1119,7 +1300,7 @@ select.field {
 }
 
 .wk-name {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -1131,7 +1312,7 @@ select.field {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 650;
 }
 
@@ -1163,7 +1344,7 @@ select.field {
 
 .wk-time {
   display: block;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -1173,9 +1354,9 @@ select.field {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
@@ -1239,7 +1420,7 @@ select.field {
 
 .shop-item {
   width: 100%;
-  height: 64px;
+  height: 68px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -1252,8 +1433,8 @@ select.field {
 }
 
 .check {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   flex: none;
   border-radius: 50%;
   border: 2px solid var(--ink-2);
@@ -1265,7 +1446,7 @@ select.field {
 
 .shop-name {
   min-width: 0;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 550;
   white-space: nowrap;
   overflow: hidden;
@@ -1274,7 +1455,7 @@ select.field {
 
 .group-title {
   margin: 24px 0 8px 12px;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 650;
   color: var(--ink-2);
 }
@@ -1296,14 +1477,14 @@ select.field {
 
 .again {
   max-width: 100%;
-  height: 56px;
+  height: 60px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 0 22px 0 16px;
   border-radius: 28px;
   background: var(--sunken);
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 550;
 }
 
@@ -1764,7 +1945,7 @@ select.field {
 }
 
 .tile-name {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 650;
   white-space: nowrap;
   overflow: hidden;
@@ -1772,7 +1953,7 @@ select.field {
 }
 
 .status {
-  font-size: 16px;
+  font-size: 18px;
   color: var(--ink-2);
   white-space: nowrap;
   overflow: hidden;
@@ -1841,7 +2022,7 @@ select.field {
 }
 
 .switch-name {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -1988,7 +2169,7 @@ select.field {
 }
 
 .wx-fact-value {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -2022,7 +2203,7 @@ select.field {
 }
 
 .wx-hour-temp {
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 650;
 }
 
@@ -2054,7 +2235,7 @@ select.field {
   column-gap: 16px;
   padding: 8px 0;
   box-shadow: inset 0 -1px 0 var(--line);
-  font-size: 22px;
+  font-size: 24px;
 }
 
 .wx-day:last-child {
@@ -2204,7 +2385,7 @@ select.field {
 }
 
 .amb-date {
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 500;
   color: #8b909b;
 }
@@ -2214,7 +2395,7 @@ select.field {
   align-items: baseline;
   gap: 16px;
   margin-top: 24px;
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 500;
 }
 
@@ -2240,13 +2421,13 @@ select.field {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 22px;
+  font-size: 28px;
   color: #8b909b;
 }
 
 .amb-icon {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
 }
 
 .amb-image,
@@ -2281,20 +2462,22 @@ select.field {
 
 .has-photo .amb-time {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  background: rgba(5, 6, 8, 0.55);
+  top: 24px;
+  right: 24px;
+  padding: 14px 24px;
+  border-radius: 16px;
+  background: rgba(5, 6, 8, 0.62);
   color: #fff;
-  font-size: 48px;
-  line-height: 1;
+  font-size: 92px;
+  line-height: 0.95;
+  font-weight: 650;
 }
 
 .has-photo .amb-meridiem {
-  margin-left: 6px;
+  margin-left: 10px;
   color: inherit;
-  font-size: 21px;
+  font-size: 34px;
+  font-weight: 600;
 }
 
 .has-photo .amb-date,

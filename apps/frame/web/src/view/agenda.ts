@@ -150,17 +150,18 @@ const viewAgenda = (
   return [...viewChips(h, allDay), ...timedItems, ...tailNotice]
 }
 
-const viewTodayAgenda = (
-  h: H,
+const agendaLayout = (
   events: ReadonlyArray<CalendarEvent>,
+  date: CalendarDate,
   timezone: IanaTimezone,
   now: DateTime.DateTime
 ) => {
-  const date = today(now, timezone)
+  const tomorrow = addCalendarDays(date, 1)
   const items = eventsOn(events, date, timezone)
   const allDay = Arr.filter(items, (event) => isAllDay(event))
   const timed = Arr.filter(items, (event) => isTimed(event))
   const nextToday = nextTimed(timed, now)
+  const tomorrowItems = eventsOn(events, tomorrow, timezone)
 
   const nextLater = Option.isNone(nextToday)
     ? Option.filter(
@@ -168,11 +169,38 @@ const viewTodayAgenda = (
           Arr.filter(events, isTimed),
           (event): boolean => !hasEnded(event, now) && !occursOn(event, date, timezone)
         ),
-        (event) => !occursOn(event, addCalendarDays(date, 1), timezone)
+        (event) => !occursOn(event, tomorrow, timezone)
       )
     : Option.none()
 
-  const budget = 4 - (Arr.isReadonlyArrayNonEmpty(allDay) ? 1 : 0)
+  const hasToday = Arr.isReadonlyArrayNonEmpty(allDay) || Option.isSome(nextToday) || Option.isSome(nextLater)
+  const hasTomorrow = Arr.isReadonlyArrayNonEmpty(tomorrowItems)
+  const todayCompact = !hasToday && hasTomorrow
+  const tomorrowCompact = !hasTomorrow && hasToday
+
+  return {
+    allDay,
+    timed,
+    nextToday,
+    nextLater,
+    tomorrowItems,
+    todayCompact,
+    tomorrowCompact,
+    todayBudget: tomorrowCompact ? 5 : 3,
+    tomorrowBudget: todayCompact ? 5 : 3,
+  }
+}
+
+type AgendaLayout = ReturnType<typeof agendaLayout>
+
+const viewTodayAgenda = (
+  h: H,
+  { allDay, timed, nextToday, nextLater, todayBudget }: AgendaLayout,
+  date: CalendarDate,
+  timezone: IanaTimezone,
+  now: DateTime.DateTime
+) => {
+  const budget = todayBudget - (Arr.isReadonlyArrayNonEmpty(allDay) ? 1 : 0)
   const { shown, hidden } = Option.isSome(nextToday) ? visibleRows(timed, now, budget) : { shown: [], hidden: 0 }
   const nextId = Option.map(nextToday, (event) => event.id)
 
@@ -210,22 +238,22 @@ const viewTodayAgenda = (
 
 const viewTomorrowAgenda = (
   h: H,
-  events: ReadonlyArray<CalendarEvent>,
+  { tomorrowItems, nextToday, tomorrowBudget }: AgendaLayout,
+  date: CalendarDate,
   timezone: IanaTimezone,
   now: DateTime.DateTime
 ) => {
-  const date = today(now, timezone)
-  const items = eventsOn(events, addCalendarDays(date, 1), timezone)
-  const allDay = Arr.filter(items, (event) => isAllDay(event))
-  const timed = Arr.filter(items, (event) => isTimed(event))
-  const budget = 5 - (Arr.isReadonlyArrayNonEmpty(allDay) ? 1 : 0)
-  const { shown, hidden } = visibleRows(timed, now, budget)
-  const isTodayDone = Option.isNone(nextTimed(Arr.filter(eventsOn(events, date, timezone), isTimed), now))
-  const nextId = isTodayDone ? Option.map(nextTimed(timed, now), (event) => event.id) : Option.none<string>()
-
-  if (!Arr.isReadonlyArrayNonEmpty(items)) {
+  if (!Arr.isReadonlyArrayNonEmpty(tomorrowItems)) {
     return [viewNotice(h, 'Nothing planned')]
   }
+
+  const allDay = Arr.filter(tomorrowItems, (event) => isAllDay(event))
+  const timed = Arr.filter(tomorrowItems, (event) => isTimed(event))
+  const budget = tomorrowBudget - (Arr.isReadonlyArrayNonEmpty(allDay) ? 1 : 0)
+  const { shown, hidden } = visibleRows(timed, now, budget)
+  const nextId = Option.isNone(nextToday)
+    ? Option.map(nextTimed(timed, now), (event) => event.id)
+    : Option.none<string>()
 
   return [
     ...viewChips(h, allDay),
@@ -235,7 +263,7 @@ const viewTomorrowAgenda = (
         viewEventRow(h, event, timezone, now, { isNext: Option.contains(nextId, event.id), day: Option.none() })
       )
     ),
-    ...viewMore(h, hidden, addCalendarDays(date, 1)),
+    ...viewMore(h, hidden, date),
   ]
 }
 
@@ -243,7 +271,7 @@ const viewCalendarCard = (
   h: H,
   model: Model,
   options: { readonly title: string; readonly className: string; readonly date: CalendarDate },
-  body: (events: ReadonlyArray<CalendarEvent>) => ReadonlyArray<Html>
+  body: Option.Option<ReadonlyArray<Html>>
 ) =>
   h.section(
     [h.Class(`card ${options.className}`)],
@@ -261,10 +289,13 @@ const viewCalendarCard = (
           ),
         ]
       ),
-      ...Option.match(model.upcoming.data, {
-        onNone: () => [viewNotice(h, model.upcoming.failed ? 'Calendar unavailable' : 'Loading calendar…')],
-        onSome: body,
-      }),
+      h.div(
+        [h.Class('t-agenda-body')],
+        Option.match(body, {
+          onNone: () => [viewNotice(h, model.upcoming.failed ? 'Calendar unavailable' : 'Loading calendar…')],
+          onSome: Function.identity,
+        })
+      ),
     ]
   )
 
@@ -275,40 +306,54 @@ export const viewToday: {
   const date = today(model.now, timezone)
   const tomorrow = addCalendarDays(date, 1)
   const { time, meridiem } = clockParts(model.now, timezone)
+  const readyPill = viewReadyPill({ h, model })
+  const layout = Option.map(model.upcoming.data, (events) => agendaLayout(events, date, timezone, model.now))
 
-  return h.div(
-    [h.Class('today')],
+  const clockBlock = h.div(
+    [h.Class(classes('t-clock', Arr.isReadonlyArrayNonEmpty(readyPill) && 'has-ready'))],
     [
-      h.div(
-        [h.Class('t-clock')],
+      h.button(
         [
-          h.button(
-            [
-              h.Class('t-clock-button'),
-              h.Type('button'),
-              h.AriaLabel('Open this week'),
-              h.OnClick(Message.ClickedDate({ date, mode: 'week' })),
-            ],
-            [
-              h.div([h.Class('t-time')], [...viewClockDigits(h, time), h.span([h.Class('t-meridiem')], [meridiem])]),
-              h.div([h.Class('t-date')], [`${weekdayName(date)}, ${monthDay(date)}`]),
-            ]
-          ),
-          ...viewReadyPill({ h, model }),
+          h.Class('t-clock-button'),
+          h.Type('button'),
+          h.AriaLabel('Open this week'),
+          h.OnClick(Message.ClickedDate({ date, mode: 'week' })),
+        ],
+        [
+          h.div([h.Class('t-time')], [...viewClockDigits(h, time), h.span([h.Class('t-meridiem')], [meridiem])]),
+          h.div([h.Class('t-date')], [`${weekdayName(date)}, ${monthDay(date)}`]),
         ]
       ),
-      viewWeather(h, model),
-      viewCalendarCard(h, model, { title: 'Today', className: 't-today', date }, (events) =>
-        viewTodayAgenda(h, events, timezone, model.now)
+      ...readyPill,
+    ]
+  )
+  const agendaStack = h.div(
+    [h.Class('t-agenda')],
+    [
+      viewCalendarCard(
+        h,
+        model,
+        {
+          title: 'Today',
+          className: classes('t-today', Option.exists(layout, (value) => value.todayCompact) && 'is-compact'),
+          date,
+        },
+        Option.map(layout, (value) => viewTodayAgenda(h, value, date, timezone, model.now))
       ),
       viewCalendarCard(
         h,
         model,
-        { title: `Tomorrow · ${weekdayName(tomorrow)}`, className: 't-tomorrow', date: tomorrow },
-        (events) => viewTomorrowAgenda(h, events, timezone, model.now)
+        {
+          title: `Tomorrow · ${weekdayName(tomorrow)}`,
+          className: classes('t-tomorrow', Option.exists(layout, (value) => value.tomorrowCompact) && 'is-compact'),
+          date: tomorrow,
+        },
+        Option.map(layout, (value) => viewTomorrowAgenda(h, value, tomorrow, timezone, model.now))
       ),
     ]
   )
+
+  return h.div([h.Class('today')], [h.div([h.Class('t-left')], [clockBlock, agendaStack]), viewWeather(h, model)])
 })
 
 const iconButton = (h: H, name: IconName, label: string, message: Message) =>
